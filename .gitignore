@@ -1,0 +1,39 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+dist-ssr/
+
+# TypeScript 编译产物（由 vite.config.ts 生成）
+vite.config.js
+vite.config.d.ts
+*.tsbuildinfo
+
+# 本地环境变量
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# 验收与评审产物
+artifacts/
+.impeccable/
+
+# 日志
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 编辑器
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# 操作系统
+.DS_Store
+Thumbs.db
