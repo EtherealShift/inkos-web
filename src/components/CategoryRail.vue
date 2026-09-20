@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { ArrowUpRight } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
 import type { Category, Tag } from '@/types'
 
-defineProps<{ categories: Category[]; tags: Tag[] }>()
+const props = defineProps<{ categories: Category[]; tags: Tag[] }>()
+const categoriesForDisplay = computed(() => {
+  const flatten = (items: Category[]): Category[] => items.flatMap(item => [item, ...flatten(item.children || [])])
+  return flatten(props.categories)
+})
 </script>
 
 <template>
@@ -13,9 +18,9 @@ defineProps<{ categories: Category[]; tags: Tag[] }>()
       <RouterLink to="/archive" class="text-link">查看全部 <ArrowUpRight :size="15" /></RouterLink>
     </div>
     <div class="category-rail__items">
-      <RouterLink v-for="category in categories" :key="category.id" :to="{ name: 'archive', query: { categoryId: category.id } }" class="category-link">
+      <RouterLink v-for="category in categoriesForDisplay" :key="category.id" :to="{ name: 'archive', query: { categoryId: category.id } }" class="category-link">
         <span>{{ category.name }}</span>
-        <small>{{ category.articleCount || 0 }}</small>
+        <ArrowUpRight :size="17" aria-hidden="true" />
       </RouterLink>
     </div>
     <div v-if="tags.length" class="tag-line" aria-label="热门标签">

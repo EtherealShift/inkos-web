@@ -13,6 +13,7 @@ export const contentApi = {
   login: (body: LoginRequest) => api.post<LoginResult>('/api/v1/auth/login', body),
   logout: () => api.post<void>('/api/v1/auth/logout', {}),
   userInfo: () => api.get<UserInfo>('/api/v1/auth/info'),
+  adminArticle: (id: string | number) => api.get<ArticleDetail>(`/api/v1/admin/articles/${encodeURIComponent(id)}`),
   adminArticles: (query: Record<string, string | number | undefined> = {}) =>
     api.get<PageResult<ArticleListItem>>('/api/v1/admin/articles', { pageNum: 1, pageSize: 10, ...query }),
 }

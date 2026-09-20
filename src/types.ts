@@ -14,6 +14,9 @@ export interface PageResult<T> {
 }
 
 export interface ArticleListItem {
+  visibility?: number
+  status?: number | null
+  updateTime?: string | null
   id: string | number
   title: string
   slug: string
@@ -32,14 +35,13 @@ export interface ArticleListItem {
 }
 
 export interface ArticleDetail extends ArticleListItem {
+  tagIds?: (string | number)[]
   contentMd?: string | null
   contentHtml?: string | null
-  status?: number
   visibility?: number
   aiGenerated?: boolean
   qualityScore?: number | null
   createTime?: string | null
-  updateTime?: string | null
 }
 
 export interface Category {
@@ -61,6 +63,8 @@ export interface Tag {
 }
 
 export interface Quote {
+  headline?: string | null
+  description?: string | null
   id: string | number
   content: string
   attribution?: string | null
@@ -79,6 +83,8 @@ export interface LoginResult {
 }
 
 export interface UserInfo {
+  username?: string
+  nickname?: string
   user?: Record<string, unknown>
   roles?: string[]
   permissions?: string[]

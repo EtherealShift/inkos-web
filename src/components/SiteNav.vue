@@ -2,6 +2,7 @@
 import { ArrowUpRight, Menu, X } from 'lucide-vue-next'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { authenticated } from '@/lib/session'
 
 const route = useRoute()
 const open = ref(false)
@@ -51,7 +52,7 @@ onBeforeUnmount(() => {
       <nav class="main-nav" :class="{ 'main-nav--open': open }" aria-label="主导航">
         <RouterLink to="/" :class="{ active: route.name === 'home' }" @click="close">首页</RouterLink>
         <RouterLink to="/archive" :class="{ active: route.name === 'archive' }" @click="close">文章档案</RouterLink>
-        <RouterLink to="/login" class="nav-workspace" @click="close">
+        <RouterLink :to="authenticated ? '/console' : '/login'" class="nav-workspace" :class="{ active: route.meta.workspace || route.name === 'login' }" @click="close">
           工作台 <ArrowUpRight :size="14" stroke-width="1.5" />
         </RouterLink>
       </nav>

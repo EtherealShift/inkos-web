@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import { ApiError } from '@/api/client'
 import { contentApi } from '@/api/content'
 import type { ArticleDetail, ArticleListItem, Category, PageResult, Quote, Tag } from '@/types'
@@ -36,9 +36,16 @@ const fallbackQuotes: Quote[] = [
 
 function fallbackPage(query: Record<string, string | number | undefined>): PageResult<ArticleListItem> {
   let rows = [...fallbackArticles]
-  if (query.keyword) rows = rows.filter((item) => `${item.title}${item.summary}`.toLowerCase().includes(String(query.keyword).toLowerCase()))
-  return { records: rows, total: rows.length, pageNum: 1, pageSize: 10, pages: 1 }
+  if (query.keyword) rows = rows.filter((item) => `${item.title}${item.summary}`.toLowerCase().includes(String(query.keyword).trim().toLowerCase()))
+  if (query.categoryId) rows = rows.filter(item => item.categoryName === fallbackCategories.find(category => String(category.id) === String(query.categoryId))?.name)
+  if (query.tagId) rows = rows.filter(item => item.tags?.includes(fallbackTags.find(tag => String(tag.id) === String(query.tagId))?.name || ''))
+  rows.sort((a, b) => query.orderBy === 'viewCount' ? (b.viewCount || 0) - (a.viewCount || 0) : String(b.publishedAt).localeCompare(String(a.publishedAt)))
+  const pageNum = Math.max(1, Number(query.pageNum) || 1)
+  const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 10))
+  return { records: rows.slice((pageNum - 1) * pageSize, pageNum * pageSize), total: rows.length, pageNum, pageSize, pages: Math.ceil(rows.length / pageSize) }
 }
+
+const canPreview = (reason: unknown) => reason instanceof ApiError && (reason.status === 0 || reason.status >= 500)
 
 export function useContent() {
   const articles = ref<PageResult<ArticleListItem> | null>(null)
@@ -48,17 +55,16 @@ export function useContent() {
   const loading = ref(false)
   const error = ref('')
   const usingFallback = ref(false)
+  let listRequest = 0
+  let detailRequest = 0
+  onScopeDispose(() => { listRequest++; detailRequest++ })
 
   const loadHome = async () => {
     loading.value = true
     error.value = ''
     usingFallback.value = false
     try {
-      const result = await Promise.all([contentApi.articles({ pageSize: 10 }), contentApi.categories(), contentApi.tags(), contentApi.quotes()])
-      articles.value = result[0]
-      categories.value = result[1]
-      tags.value = result[2]
-      quotes.value = result[3]
+      await Promise.all([loadArticles({ pageSize: 10 }), loadTaxonomy(), contentApi.quotes().then(result => { quotes.value = result }).catch(() => { quotes.value = fallbackQuotes })])
     } catch (reason) {
       usingFallback.value = true
       articles.value = fallbackPage({})
@@ -72,17 +78,21 @@ export function useContent() {
   }
 
   const loadArticles = async (query: Record<string, string | number | undefined> = {}) => {
+    const requestId = ++listRequest
     loading.value = true
     error.value = ''
     try {
-      articles.value = await contentApi.articles(query)
+      const result = await contentApi.articles(query)
+      if (requestId !== listRequest) return
+      articles.value = result
       usingFallback.value = false
     } catch (reason) {
-      usingFallback.value = true
-      articles.value = fallbackPage(query)
+      if (requestId !== listRequest) return
+      usingFallback.value = canPreview(reason)
+      articles.value = usingFallback.value ? fallbackPage(query) : null
       error.value = reason instanceof ApiError ? reason.message : '内容服务暂时不可用，当前展示离线预览。'
     } finally {
-      loading.value = false
+      if (requestId === listRequest) loading.value = false
     }
   }
 
@@ -98,12 +108,14 @@ export function useContent() {
   }
 
   const loadArticle = async (slug: string): Promise<ArticleDetail> => {
+    const requestId = ++detailRequest
+    usingFallback.value = false
     try {
       return await contentApi.article(slug)
     } catch (reason) {
       const item = fallbackArticles.find((article) => article.slug === slug)
-      if (item) {
-        usingFallback.value = true
+      if (item && canPreview(reason)) {
+        if (requestId === detailRequest) usingFallback.value = true
         return { ...item, contentMd: `# ${item.title}\n\n${item.summary}\n\n这是离线预览内容。启动 inkos-blog 后端即可查看完整正文。`, contentHtml: '' }
       }
       throw reason

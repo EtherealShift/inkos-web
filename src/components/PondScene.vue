@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { Mesh, Texture, WebGLRenderer } from 'three'
+import type { Mesh, Texture, WebGLRenderer, ShaderMaterial } from 'three'
 const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true })
 const host = ref<HTMLElement | null>(null)
 const ready = ref(false)
@@ -12,7 +12,8 @@ let frame = 0
 watch(() => props.active, () => restart?.())
 onMounted(async () => {
   const container = host.value!
-  const THREE = await import('three')
+  const THREE = await import('three').catch(() => null)
+  if (!THREE) return
   if (disposed) return
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const coarse = matchMedia('(pointer: coarse)').matches
@@ -27,6 +28,8 @@ onMounted(async () => {
   camera.position.set(0, 0, 13)
   const textures: Texture[] = []
   const planes: Mesh[] = []
+  let waterMaterial: ShaderMaterial | undefined
+  let contextAvailable = true
   const loader = new THREE.TextureLoader()
   const layers = [
     { url: '/art/pond-distance.svg', z: -2.2, scale: 1.19 },
@@ -37,6 +40,7 @@ onMounted(async () => {
   const target = new THREE.Vector2(), pointer = new THREE.Vector2(), zero = new THREE.Vector2()
   const render = (stamp = 0) => {
     frame = 0
+    if (!contextAvailable) return
     const dt = Math.min((stamp - previous) / 1000 || 0, .05)
     previous = stamp
     if (!reduced.matches && props.active) time += dt
@@ -48,6 +52,7 @@ onMounted(async () => {
       plane.rotation.z = reduced.matches ? 0 : Math.sin(time * .32 + i) * .008
       plane.rotation.y = reduced.matches ? 0 : Math.sin(time * .23 + i) * .012
     })
+    if (waterMaterial) waterMaterial.uniforms.uTime!.value = reduced.matches ? 0 : time
     scene.children.forEach(object => {
       if (object.userData.mist) object.position.x = Math.sin(time * .1 + object.userData.phase) * .9
     })
@@ -69,7 +74,8 @@ onMounted(async () => {
     target.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2)
   }
   const leave = () => target.set(0, 0)
-  const contextLost = (event: Event) => { event.preventDefault(); ready.value = false; cancelAnimationFrame(frame) }
+  const contextLost = (event: Event) => { event.preventDefault(); contextAvailable = false; ready.value = false; cancelAnimationFrame(frame) }
+  const contextRestored = () => { contextAvailable = true; ready.value = true; restart?.() }
   const resizeObserver = new ResizeObserver(resize)
   const visibilityObserver = new IntersectionObserver(([entry]) => { inView = !!entry?.isIntersecting; restart?.() })
   resizeObserver.observe(container)
@@ -77,6 +83,7 @@ onMounted(async () => {
   container.addEventListener('pointermove', move, { passive: true })
   container.addEventListener('pointerleave', leave)
   renderer.domElement.addEventListener('webglcontextlost', contextLost)
+  renderer.domElement.addEventListener('webglcontextrestored', contextRestored)
   document.addEventListener('visibilitychange', restart)
   reduced.addEventListener('change', restart)
   cleanup = () => {
@@ -86,6 +93,7 @@ onMounted(async () => {
     document.removeEventListener('visibilitychange', restart!)
     reduced.removeEventListener('change', restart!)
     renderer?.domElement.removeEventListener('webglcontextlost', contextLost)
+    renderer?.domElement.removeEventListener('webglcontextrestored', contextRestored)
     scene.traverse(object => {
       const mesh = object as Mesh
       mesh.geometry?.dispose()
@@ -104,13 +112,30 @@ onMounted(async () => {
       plane.position.z = layer.z; plane.renderOrder = index * 10
       planes.push(plane); scene.add(plane)
     }
+    waterMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        varying vec2 vUv; uniform float uTime;
+        void main() {
+          vec2 p = (vUv - vec2(.52, .46)) * vec2(1., 3.6);
+          float radius = length(p);
+          float wave = sin(radius * 62. - uTime * .8 + sin(p.x * 8.) * .5);
+          float line = smoothstep(.92, 1., wave);
+          float edge = (1. - smoothstep(.1, .55, radius)) * smoothstep(.03, .15, radius);
+          gl_FragColor = vec4(.21, .42, .35, line * edge * .18);
+        }`,
+    })
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(11, 5), waterMaterial)
+    water.position.set(0, -1.8, .8); water.renderOrder = 22; scene.add(water)
     const mistCanvas = document.createElement('canvas')
     mistCanvas.width = 512; mistCanvas.height = 512
     const ctx = mistCanvas.getContext('2d')!
     const gradient = ctx.createRadialGradient(256, 256, 0, 256, 256, 250)
-    gradient.addColorStop(0, 'rgba(242,240,231,.76)')
-    gradient.addColorStop(.45, 'rgba(242,240,231,.4)')
-    gradient.addColorStop(1, 'rgba(242,240,231,0)')
+    gradient.addColorStop(0, 'rgba(247,248,243,.76)')
+    gradient.addColorStop(.45, 'rgba(247,248,243,.4)')
+    gradient.addColorStop(1, 'rgba(247,248,243,0)')
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, 512, 512)
     const mistTexture = new THREE.CanvasTexture(mistCanvas)
     mistTexture.colorSpace = THREE.SRGBColorSpace; textures.push(mistTexture)

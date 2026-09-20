@@ -10,6 +10,8 @@ let timer = 0
 let finished = false
 let previousFocus: HTMLElement | null = null
 let previousOverflow = ''
+let app: HTMLElement | null = null
+let previousInert = false
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const complete = () => {
   if (finished) return
@@ -29,6 +31,8 @@ const keydown = (event: KeyboardEvent) => {
 }
 const preferenceChanged = () => { if (reduced.matches) { timeline?.kill(); complete() } }
 onMounted(() => {
+  app = document.getElementById('app')
+  if (app) { previousInert = app.inert; app.inert = true }
   previousFocus = document.activeElement as HTMLElement
   previousOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'
@@ -56,6 +60,7 @@ onBeforeUnmount(() => {
   clearTimeout(timer); context?.revert()
   document.removeEventListener('keydown', keydown)
   reduced.removeEventListener('change', preferenceChanged)
+  if (app) app.inert = previousInert
   document.body.style.overflow = previousOverflow
   if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true })
 })
