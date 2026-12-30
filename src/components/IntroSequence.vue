@@ -25,6 +25,24 @@ const skip = () => {
   if (reduced.matches) return complete()
   context?.add(() => { gsap.to(root.value, { opacity: 0, duration: .25, onComplete: complete }) })
 }
+const startTimeline = () => {
+  if (finished || !root.value) return
+  context = gsap.context(() => {
+    timeline = gsap.timeline({ onComplete: complete, defaults: { ease: 'power2.out' } })
+      .from('.intro-landscape', { opacity: 0, scale: 1.08, duration: 1.3 }, 0)
+      .fromTo('.intro-drop', { y: -230, scaleX: .65, scaleY: 1.5, opacity: 0 }, { y: 0, scaleX: 1, scaleY: 1, opacity: 1, duration: 1.05, ease: 'power3.in' }, .25)
+      .to('.intro-drop', { scaleX: 2, scaleY: .12, opacity: 0, duration: .2 }, 1.3)
+      .fromTo('.intro-ripple', { scale: .08, opacity: .65 }, { scale: 1.7, opacity: 0, duration: 2.4, stagger: .18 }, 1.3)
+      .fromTo('.intro-ink-bloom', { scale: 0, opacity: .65 }, { scale: 1.5, opacity: 0, duration: 2 }, 1.32)
+      .fromTo('.intro-word', { clipPath: 'polygon(0 0, 0 0, 0 0)' }, { clipPath: 'polygon(0 0, 200% 0, 0 200%)', duration: 1.6, ease: 'power2.inOut' }, 1.7)
+      .from('.intro-word span', { x: -24, y: -20, rotationY: -25, opacity: 0, duration: 1.1, stagger: .28 }, 1.8)
+      .from('.intro-subtitle, .intro-seal', { opacity: 0, y: 8, duration: .7, stagger: .12 }, 2.9)
+      .to('.intro-progress i', { scaleX: 1, duration: 4.6, ease: 'none' }, 0)
+      .to('.intro-stage', { opacity: 0, y: -18, duration: .65 }, 4.25)
+      .to(root.value, { opacity: 0, duration: .85 }, 4.5)
+  }, root.value)
+  timer = window.setTimeout(complete, 7500)
+}
 const keydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') skip()
   if (event.key === 'Tab') { event.preventDefault(); root.value?.querySelector('button')?.focus() }
@@ -39,22 +57,12 @@ onMounted(() => {
   root.value?.querySelector('button')?.focus({ preventScroll: true })
   document.addEventListener('keydown', keydown)
   reduced.addEventListener('change', preferenceChanged)
-  if (reduced.matches) { timer = window.setTimeout(complete, 100); return }
-  context = gsap.context(() => {
-    timeline = gsap.timeline({ onComplete: complete, defaults: { ease: 'power2.out' } })
-      .from('.intro-landscape', { opacity: 0, scale: 1.08, duration: 1.3 }, 0)
-      .fromTo('.intro-drop', { y: -230, scaleX: .65, scaleY: 1.5, opacity: 0 }, { y: 0, scaleX: 1, scaleY: 1, opacity: 1, duration: 1.05, ease: 'power3.in' }, .25)
-      .to('.intro-drop', { scaleX: 2, scaleY: .12, opacity: 0, duration: .2 }, 1.3)
-      .fromTo('.intro-ripple', { scale: .08, opacity: .65 }, { scale: 1.7, opacity: 0, duration: 2.4, stagger: .18 }, 1.3)
-      .fromTo('.intro-ink-bloom', { scale: 0, opacity: .65 }, { scale: 1.5, opacity: 0, duration: 2 }, 1.32)
-      .fromTo('.intro-word', { clipPath: 'polygon(0 0, 0 0, 0 0)' }, { clipPath: 'polygon(0 0, 200% 0, 0 200%)', duration: 1.6, ease: 'power2.inOut' }, 1.7)
-      .from('.intro-word span', { x: -24, y: -20, rotationY: -25, opacity: 0, duration: 1.1, stagger: .28 }, 1.8)
-      .from('.intro-subtitle, .intro-seal', { opacity: 0, y: 8, duration: .7, stagger: .12 }, 2.9)
-      .to('.intro-progress i', { scaleX: 1, duration: 4.6, ease: 'none' }, 0)
-      .to('.intro-stage', { opacity: 0, y: -18, duration: .65 }, 4.25)
-      .to(root.value, { opacity: 0, duration: .85 }, 4.5)
-  }, root.value!)
-  timer = window.setTimeout(complete, 7500)
+  if (reduced.matches) complete()
+  if (reduced.matches) return
+  // Start the sequence on the next frame so its elements exist when the timeline records them.
+  timer = window.setTimeout(() => {
+    if (!finished) startTimeline()
+  }, 40)
 })
 onBeforeUnmount(() => {
   clearTimeout(timer); context?.revert()

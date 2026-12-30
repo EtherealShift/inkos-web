@@ -90,6 +90,37 @@ export interface UserInfo {
   permissions?: string[]
 }
 
+export interface ReactionState {
+  likeCount: number
+  favoriteCount: number
+  commentCount: number
+  liked: boolean
+  favorited: boolean
+}
+
+export interface CommentVO {
+  id: string | number
+  parentId?: string | number | null
+  authorName?: string | null
+  guestName?: string | null
+  content: string
+  likeCount?: number
+  liked?: boolean
+  createTime?: string | null
+  children?: CommentVO[]
+}
+
+export interface CommentCreate {
+  parentId: string | number | null
+  content: string
+  guestName: string | null
+}
+
+export interface SearchResult {
+  article: ArticleListItem
+  snippet?: string | null
+}
+
 export interface RouterRecord {
   id?: string | number
   parentId?: string | number

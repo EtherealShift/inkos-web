@@ -1,6 +1,21 @@
 <script setup lang="ts">
 import { ArrowLeft, Compass } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
+import InkLandscape from '@/components/InkLandscape.vue'
 </script>
 
-<template><div class="page-width empty-page"><Compass :size="32" stroke-width="1" /><h1>这个坐标还没有内容。</h1><p>返回文章档案，换一个方向继续。</p><RouterLink to="/archive" class="button button--solid"><ArrowLeft :size="16" /> 回到档案</RouterLink></div></template>
+<template>
+  <div class="page-width empty-page page-enter">
+    <div class="empty-page__art" aria-hidden="true">
+      <InkLandscape variant="panel" />
+      <span class="empty-page__number">404</span>
+    </div>
+    <span class="seal" aria-hidden="true">隐</span>
+    <h1>此路不通</h1>
+    <p>山高水长，此处留白。你要找的这一页，或许尚未题写。</p>
+    <div class="empty-page__actions">
+      <RouterLink to="/" class="btn-primary-link"><ArrowLeft :size="16" aria-hidden="true" /> 返回首页</RouterLink>
+      <RouterLink to="/archive" class="btn-outline-link"><Compass :size="16" aria-hidden="true" /> 浏览文章档案</RouterLink>
+    </div>
+  </div>
+</template>

@@ -9,8 +9,12 @@ const update = () => {
 onMounted(() => {
   update()
   window.addEventListener('scroll', update, { passive: true })
+  window.addEventListener('resize', update)
 })
-onBeforeUnmount(() => window.removeEventListener('scroll', update))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', update)
+  window.removeEventListener('resize', update)
+})
 const style = computed(() => ({ transform: `scaleX(${progress.value / 100})` }))
 </script>
 

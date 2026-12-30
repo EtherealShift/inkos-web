@@ -40,7 +40,7 @@ java -jar inkos-admin/target/inkos-blog.jar --server.port=8080
 
 ## 设计与资源
 
-`src/styles.css` 是统一样式入口，`src/intro.css` 负责片头，`src/workspace.css` 负责工作台与首页语句样式，`src/theme-motion.css` 负责成组主题轮换和界面微交互。设计规范见 `DESIGN.md`，产品边界见 `PRODUCT.md`。
+`src/styles.css` 是统一的宣纸 / 墨色设计系统入口（含工作台、编辑器与阅读器样式），`src/intro.css` 负责片头；`src/lib/theme.ts` 提供 Naive UI 主题覆盖与「夜读」暗色模式（localStorage 持久化）。设计规范见 `DESIGN.md`，产品边界见 `PRODUCT.md`。
 
 荷塘使用 `public/art/` 原创矢量资源。标题字体 Noto Serif SC 在 `public/fonts/` 本地托管，按 Unicode 子集加载，附 SIL 许可；正文使用系统字体。`node scripts/vendor-fonts.mjs` 可重新获取字体，需要网络。Three.js 按需加载，当前独立块约 690 KB（gzip 177 KB）；尚未进行实体低端手机性能测量。
 
