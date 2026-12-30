@@ -10,6 +10,7 @@ import HeroRotator from '@/components/HeroRotator.vue'
 import TypewriterQuote from '@/components/TypewriterQuote.vue'
 import { useContent } from '@/composables/useContent'
 import { calendarCaption } from '@/lib/calendar'
+import { heroVivid } from '@/assets/heroVivid'
 
 const { articles, categories, tags, quotes, loading, error, usingFallback, loadHome } = useContent()
 const records = computed(() => articles.value?.records || [])
@@ -61,7 +62,7 @@ onBeforeUnmount(() => {
   <div class="home-page">
     <!-- 明艳国潮长卷（千里江山 × 故宫）：整屏背景（放在首屏之外，避免被祖先的 overflow / isolation 困住定位） -->
     <div class="hero-scene__backdrop hero-photo" :style="heroStyle" aria-hidden="true">
-      <img src="/art/hero-vivid.webp" alt="" fetchpriority="high" />
+      <img :src="heroVivid" alt="" fetchpriority="high" />
       <div class="hero-photo__veil"></div>
       <div class="hero-photo__petals"><i v-for="n in 14" :key="n" :style="{ '--i': n }"></i></div>
     </div>
