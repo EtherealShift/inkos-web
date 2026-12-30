@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { NButton, NStatistic } from 'naive-ui'
-import { ArrowUpRight, FileText, FolderOpen, Hash, Quote as QuoteIcon } from 'lucide-vue-next'
+import { ArrowUpRight, FileText, FolderOpen, Hash, Quote as QuoteIcon } from '@lucide/vue'
 import { contentApi } from '@/api/content'
 import InkLandscape from '@/components/InkLandscape.vue'
 import LoadingState from '@/components/LoadingState.vue'

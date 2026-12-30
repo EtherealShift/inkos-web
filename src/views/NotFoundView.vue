@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Compass } from 'lucide-vue-next'
+import { ArrowLeft, Compass } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import InkLandscape from '@/components/InkLandscape.vue'
 </script>

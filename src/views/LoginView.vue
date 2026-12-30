@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole } from '@lucide/vue'
 import { NButton, NCheckbox, NForm, NFormItem, NInput, useMessage, type FormInst, type FormRules } from 'naive-ui'
 import { computed, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'

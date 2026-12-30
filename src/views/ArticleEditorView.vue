@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, h } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter, RouterLink } from 'vue-router'
-import { ArrowLeft, Save, Send, Eye, PenLine, Image } from 'lucide-vue-next'
+import { ArrowLeft, Save, Send, Eye, PenLine, Image } from '@lucide/vue'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { NButton, NForm, NFormItem, NInput, NSelect, NTabPane, NTabs, NCard, NTag, useMessage, type FormInst, type FormRules, type SelectOption } from 'naive-ui'

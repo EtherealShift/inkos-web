@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NAvatar, NButton, NEmpty, NInput, NSpin, useMessage } from 'naive-ui'
-import { CornerDownRight, MessageCircle, ThumbsUp } from 'lucide-vue-next'
+import { CornerDownRight, MessageCircle, ThumbsUp } from '@lucide/vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { contentApi } from '@/api/content'

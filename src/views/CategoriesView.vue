@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { NEmpty, NTag } from 'naive-ui'
-import { ArrowUpRight, FolderOpen } from 'lucide-vue-next'
+import { ArrowUpRight, FolderOpen } from '@lucide/vue'
 import { contentApi } from '@/api/content'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, RefreshCw, X } from 'lucide-vue-next'
+import { BookOpen, RefreshCw, X } from '@lucide/vue'
 import { NButton, NEmpty, NPagination, NSelect, NTag } from 'naive-ui'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

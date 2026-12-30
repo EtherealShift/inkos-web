@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Heart, MessageCircle, Clock3, ArrowUpRight } from 'lucide-vue-next'
+import { Heart, MessageCircle, Clock3, ArrowUpRight } from '@lucide/vue'
 import { NTag } from 'naive-ui'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'

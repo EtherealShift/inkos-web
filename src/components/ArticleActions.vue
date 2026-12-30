@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Heart, Link2, Share2, Star } from 'lucide-vue-next'
+import { Heart, Link2, Share2, Star } from '@lucide/vue'
 import { NBadge, NButton, useMessage } from 'naive-ui'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

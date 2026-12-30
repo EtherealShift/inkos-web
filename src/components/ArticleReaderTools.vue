@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NDivider, NSlider, NTabPane, NTabs } from 'naive-ui'
-import { Palette, Type } from 'lucide-vue-next'
+import { Palette, Type } from '@lucide/vue'
 import { FONT_SIZE_RANGE, PAPER_TONES, readerSettings, setReaderFontSize, setReaderTone, type PaperTone } from '@/composables/useReader'
 </script>
 

@@ -2,7 +2,7 @@
 import { computed, h, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import { NButton, NDataTable, NEmpty, NForm, NFormItem, NInput, NInputNumber, NModal, NSelect, NTag, useDialog, useMessage, type DataTableColumns, type FormInst, type FormRules, type SelectOption } from 'naive-ui'
-import { Plus, Pencil, Trash2, Search } from 'lucide-vue-next'
+import { Plus, Pencil, Trash2, Search } from '@lucide/vue'
 import { workspaceApi, type Id, type ManagedQuote } from '@/api/workspace'
 import { can, flattenCategories } from '@/lib/workspace'
 import type { Category, Tag } from '@/types'

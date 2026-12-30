@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Quote } from '@/types'
-import { Pause, Play } from 'lucide-vue-next'
+import { Pause, Play } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 const props = withDefaults(defineProps<{ quotes: Quote[]; active?: boolean }>(), { active: true })
 const quoteRoot = ref<HTMLElement | null>(null)

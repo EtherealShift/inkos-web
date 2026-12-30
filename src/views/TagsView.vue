@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { NEmpty } from 'naive-ui'
-import { Hash } from 'lucide-vue-next'
+import { Hash } from '@lucide/vue'
 import { contentApi } from '@/api/content'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'

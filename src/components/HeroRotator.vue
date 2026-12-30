@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Pause, Play } from '@lucide/vue'
 import type { Quote } from '@/types'
 
 const props = withDefaults(defineProps<{ quotes: Quote[]; active?: boolean }>(), { active: true })
