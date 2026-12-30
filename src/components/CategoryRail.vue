@@ -4,6 +4,7 @@ import { NTag } from 'naive-ui'
 import { RouterLink } from 'vue-router'
 import { computed } from 'vue'
 import type { Category, Tag } from '@/types'
+import { categoryTone } from '@/lib/ink'
 
 const props = defineProps<{ categories: Category[]; tags: Tag[] }>()
 const categoriesForDisplay = computed(() => {
@@ -23,7 +24,8 @@ const categoriesForDisplay = computed(() => {
       <RouterLink to="/categories" class="text-link">全部分类 <ArrowUpRight :size="15" aria-hidden="true" /></RouterLink>
     </div>
     <div class="category-rail__items">
-      <RouterLink v-for="category in categoriesForDisplay" :key="category.id" :to="{ name: 'archive', query: { categoryId: category.id } }" class="category-link">
+      <RouterLink v-for="category in categoriesForDisplay" :key="category.id" :to="{ name: 'archive', query: { categoryId: category.id } }" class="category-link ink-tone" :data-tone="categoryTone(category.name)">
+        <span class="category-link__mark" aria-hidden="true">{{ (category.name || '类').slice(0, 1) }}</span>
         <span class="category-link__name">{{ category.name }}<small v-if="category.articleCount != null">{{ category.articleCount }} 篇</small></span>
         <ArrowUpRight :size="17" aria-hidden="true" />
       </RouterLink>

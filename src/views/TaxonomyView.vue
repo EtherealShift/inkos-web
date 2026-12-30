@@ -5,6 +5,7 @@ import { NButton, NDataTable, NEmpty, NForm, NFormItem, NInput, NInputNumber, NM
 import { Plus, Pencil, Trash2, Search } from '@lucide/vue'
 import { workspaceApi, type Id, type ManagedQuote } from '@/api/workspace'
 import { can, flattenCategories } from '@/lib/workspace'
+import { categoryTone } from '@/lib/ink'
 import type { Category, Tag } from '@/types'
 
 const route = useRoute()
@@ -88,7 +89,7 @@ const columns = computed<DataTableColumns<Row>>(() => {
     )
   } else {
     base.push(
-      { title: '名称', key: 'name', minWidth: 180, render: (row) => h('div', { class: 'taxonomy-cell' }, [h('strong', null, row.label || row.name), h('small', null, row.slug || '—')]) },
+      { title: '名称', key: 'name', minWidth: 180, render: (row) => h('div', { class: 'taxonomy-cell' }, [h('strong', null, [h('i', { class: `tone-dot ink-tone`, 'data-tone': categoryTone(row.name) }), row.label || row.name]), h('small', null, row.slug || '—')]) },
       ...(kind.value === 'categories' ? [{ title: '描述', key: 'description', minWidth: 200, ellipsis: { tooltip: true }, render: (row: Row) => row.description || '—' }, { title: '文章数', key: 'articleCount', width: 88, render: (row: Row) => row.articleCount ?? '—' }] : [{ title: '文章数', key: 'articleCount', width: 88, render: (row: Row) => row.articleCount ?? '—' }]),
       ...(kind.value === 'categories' ? [{ title: '排序', key: 'sortOrder', width: 76, render: (row: Row) => row.sortOrder ?? 0 }] : []),
     )
@@ -114,10 +115,14 @@ onBeforeUnmount(() => { sequence++; window.removeEventListener('beforeunload', u
   <section>
     <header class="workspace-heading">
       <div>
+        <p class="workspace-eyebrow">MANAGE — 内容管理</p>
         <h2>{{ title }}</h2>
         <p>{{ description }}</p>
       </div>
-      <n-button v-if="permitted('add')" type="primary" :disabled="saving" @click="open()"><template #icon><Plus :size="17" /></template>新增{{ unit }}</n-button>
+      <div class="workspace-heading__actions">
+        <span class="title-slip title-slip--compact" aria-hidden="true">{{ title.slice(0, 2) }}</span>
+        <n-button v-if="permitted('add')" type="primary" :disabled="saving" @click="open()"><template #icon><Plus :size="17" /></template>新增{{ unit }}</n-button>
+      </div>
     </header>
 
     <div class="taxonomy-toolbar">
@@ -135,7 +140,7 @@ onBeforeUnmount(() => { sequence++; window.removeEventListener('beforeunload', u
     </div>
 
     <div class="console-table-wrap taxonomy-table" :aria-busy="loading">
-      <n-data-table remote :columns="columns" :data="filtered" :loading="loading" :bordered="false" :single-line="false" :row-key="(row: Row) => row.id" :scroll-x="720" />
+      <n-data-table remote :columns="columns" :data="filtered" :loading="loading" :bordered="false" :single-line="false" :row-key="(row: Row) => row.id" :scroll-x="720" :row-class-name="(row: Row) => `taxonomy-row ink-tone tone-${categoryTone(row.name)}`" />
       <n-empty v-if="!loading && !filtered.length && !error" style="display:none" />
     </div>
 
