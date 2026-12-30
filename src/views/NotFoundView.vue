@@ -7,6 +7,7 @@ import InkLandscape from '@/components/InkLandscape.vue'
 <template>
   <div class="page-width empty-page page-enter">
     <div class="empty-page__art" aria-hidden="true">
+      <span class="empty-page__slip">此路不通</span>
       <InkLandscape variant="panel" />
       <span class="empty-page__number">404</span>
     </div>
@@ -17,5 +18,6 @@ import InkLandscape from '@/components/InkLandscape.vue'
       <RouterLink to="/" class="btn-primary-link"><ArrowLeft :size="16" aria-hidden="true" /> 返回首页</RouterLink>
       <RouterLink to="/archive" class="btn-outline-link"><Compass :size="16" aria-hidden="true" /> 浏览文章档案</RouterLink>
     </div>
+    <p class="empty-page__ref" aria-hidden="true">REF · 404 — NOT FOUND / 纸页留白</p>
   </div>
 </template>

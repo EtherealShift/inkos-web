@@ -7,6 +7,7 @@ import { contentApi } from '@/api/content'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import type { Tag } from '@/types'
+import { categoryTone } from '@/lib/ink'
 
 const tags = ref<Tag[]>([])
 const loading = ref(true)
@@ -31,10 +32,11 @@ onMounted(load)
   <div class="page-width taxonomy-page page-enter">
     <header class="page-header">
       <div>
-        <p class="page-header__eyebrow">标签</p>
+        <p class="page-header__eyebrow">04 — TAGS</p>
         <h1>星罗<em>标签</em></h1>
         <span class="page-header__caption">字随文生，标以聚思。</span>
       </div>
+      <span class="title-slip" aria-hidden="true">星罗标签</span>
       <p class="page-header__desc">标签是文章之间的暗线。点击任意标签，查看使用它的所有文章。</p>
     </header>
 
@@ -44,7 +46,8 @@ onMounted(load)
       <template #icon><Hash :size="34" stroke-width="1.2" aria-hidden="true" /></template>
     </n-empty>
     <div v-else class="tag-cloud-page" aria-label="全部标签">
-      <RouterLink v-for="tag in sorted" :key="tag.id" :to="{ name: 'archive', query: { tagId: tag.id } }" class="tag-pill" :class="sizeClass(tag)">
+      <span class="tag-cloud-page__slip" aria-hidden="true">标 · 签</span>
+      <RouterLink v-for="tag in sorted" :key="tag.id" :to="{ name: 'archive', query: { tagId: tag.id } }" class="tag-pill" :class="sizeClass(tag)" :data-tone="categoryTone(tag.name)">
         <span>#{{ tag.name }}</span>
         <small v-if="tag.articleCount != null">{{ tag.articleCount }}</small>
       </RouterLink>

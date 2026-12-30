@@ -36,10 +36,11 @@ onMounted(() => { if (!authenticated.value) { void router.replace({ name: 'login
   <div class="page-width favorites-page page-enter">
     <header class="page-header">
       <div>
-        <p class="page-header__eyebrow">我的收藏</p>
+        <p class="page-header__eyebrow">05 — FAVORITES</p>
         <h1>收藏<em>书笺</em></h1>
         <span class="page-header__caption">凡心所喜，皆藏于此。</span>
       </div>
+      <span class="title-slip" aria-hidden="true">收藏书笺</span>
       <p class="page-header__desc">在文章页点击「收藏」，将值得重读的文字留在这里。</p>
     </header>
 

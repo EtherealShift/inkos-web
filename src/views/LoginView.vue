@@ -55,9 +55,10 @@ const submit = async () => {
       <span class="auth-story__foot">砚知 · 内容工作台</span>
     </aside>
 
-    <section class="auth-panel" aria-labelledby="login-title">
+    <section class="auth-panel login-paper" aria-labelledby="login-title">
+      <span class="login-paper__no" aria-hidden="true">06 — LOGIN</span>
+      <span class="login-paper__seal seal" aria-hidden="true">砚</span>
       <div class="auth-panel__heading">
-        <span class="seal seal--sm" aria-hidden="true">登</span>
         <div>
           <h1 id="login-title">回到工作台</h1>
           <p>登录，继续整理你的思考。</p>
@@ -91,6 +92,7 @@ const submit = async () => {
       </n-form>
       <p class="auth-note">公开文章无需登录即可阅读。</p>
       <RouterLink to="/" class="back-link"><ArrowLeft :size="16" aria-hidden="true" /> 回到公开阅读</RouterLink>
+      <span class="login-paper__rule" aria-hidden="true"></span>
     </section>
   </div>
 </template>

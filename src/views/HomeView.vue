@@ -9,10 +9,17 @@ import LoadingState from '@/components/LoadingState.vue'
 import HeroRotator from '@/components/HeroRotator.vue'
 import TypewriterQuote from '@/components/TypewriterQuote.vue'
 import { useContent } from '@/composables/useContent'
+import { usePublicExtras } from '@/composables/usePublicExtras'
+import StatsStrip from '@/components/StatsStrip.vue'
+import HotRanking from '@/components/HotRanking.vue'
+import RecentComments from '@/components/RecentComments.vue'
+import RandomReadButton from '@/components/RandomReadButton.vue'
 import { calendarCaption } from '@/lib/calendar'
-import { heroVivid } from '@/assets/heroVivid'
+import { paperSnow } from '@/assets/paperSnow'
+import { paperGarden } from '@/assets/paperGarden'
 
 const { articles, categories, tags, quotes, loading, error, usingFallback, loadHome } = useContent()
+const { stats, statsLoading, hot, hotLoading, recentComments, recentLoading, loadAll } = usePublicExtras()
 const records = computed(() => articles.value?.records || [])
 const lead = computed(() => records.value[0])
 const secondary = computed(() => records.value.slice(1, 3))
@@ -44,14 +51,54 @@ const contentStyle = computed(() => {
   return { transform: `translate3d(0, ${lift.toFixed(2)}px, 0)` }
 })
 
-onMounted(() => {
+const fxCanvas = ref<HTMLCanvasElement | null>(null)
+let fxRaf = 0
+function startFx() {
+  const cv = fxCanvas.value; if (!cv) return
+  const ctx = cv.getContext('2d'); if (!ctx) return
+  const resize = () => { cv.width = cv.clientWidth; cv.height = cv.clientHeight }
+  resize(); addEventListener('resize', resize)
+  const snow = Array.from({length: 140}, () => ({x: Math.random(), y: Math.random(), r: .8 + Math.random()*2.2, v: .0006 + Math.random()*.0016, sway: Math.random()*6.28}))
+  const clouds = Array.from({length: 6}, (_,i) => ({x: Math.random(), y: .08 + i*.09, w: .25 + Math.random()*.3, v: .00004 + Math.random()*.00006}))
+  const petals = Array.from({length: 26}, () => ({x: Math.random(), y: Math.random(), r: 2 + Math.random()*3, v: .0005 + Math.random()*.001, sway: Math.random()*6.28}))
+  let t = 0
+  const tick = () => {
+    t += 1; const W = cv.width, H = cv.height; ctx.clearRect(0,0,W,H)
+    const phase = (performance.now() / 1000) % 24
+    const snowAlpha = phase < 10 ? 1 : phase < 12.5 ? 1-(phase-10)/2.5 : phase < 22 ? 0 : (phase-22)/2
+    // 云层漂移
+    for (const c of clouds) { c.x += c.v; if (c.x - c.w > 1) c.x = -c.w
+      const g = ctx.createRadialGradient(c.x*W, c.y*H, 0, c.x*W, c.y*H, c.w*W*.5)
+      g.addColorStop(0,'rgba(255,255,255,.20)'); g.addColorStop(1,'rgba(255,255,255,0)')
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c.x*W, c.y*H, c.w*W*.5, c.w*H*.16, 0, 0, 6.29); ctx.fill() }
+    // 雪花
+    if (snowAlpha > 0) { ctx.fillStyle = `rgba(255,255,255,${.85*snowAlpha})`
+      for (const f of snow) { f.y += f.v; f.sway += .01; if (f.y > 1) { f.y = -.02; f.x = Math.random() }
+        ctx.beginPath(); ctx.arc((f.x + Math.sin(f.sway)*.008)*W, f.y*H, f.r, 0, 6.29); ctx.fill() } }
+    // 花瓣（园林图时）
+    const petalAlpha = 1 - snowAlpha
+    if (petalAlpha > 0) { ctx.fillStyle = `rgba(244,183,197,${.8*petalAlpha})`
+      for (const f of petals) { f.y += f.v; f.sway += .015; if (f.y > 1) { f.y = -.02; f.x = Math.random() }
+        ctx.save(); ctx.translate((f.x + Math.sin(f.sway)*.015)*W, f.y*H); ctx.rotate(f.sway)
+        ctx.beginPath(); ctx.ellipse(0,0,f.r,f.r*.55,0,0,6.29); ctx.fill(); ctx.restore() } }
+    // 披风飘动光晕（雪景行者位置附近的红色微光呼吸）
+    if (snowAlpha > 0) { const bx = .665*W + Math.sin(t*.05)*4, by = .845*H
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, 46)
+      g.addColorStop(0,`rgba(199,62,44,${.16*snowAlpha*(0.7+0.3*Math.sin(t*.08))})`); g.addColorStop(1,'rgba(199,62,44,0)')
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 46, 0, 6.29); ctx.fill() }
+    fxRaf = requestAnimationFrame(tick)
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tick()
+}
+onMounted(() => { startFx();
   void loadHome()
+  loadAll()
   measure()
   syncScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', measure, { passive: true })
 })
-onBeforeUnmount(() => {
+onBeforeUnmount(() => { cancelAnimationFrame(fxRaf);
   cancelAnimationFrame(scrollFrame)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', measure)
@@ -62,8 +109,8 @@ onBeforeUnmount(() => {
   <div class="home-page">
     <!-- 明艳国潮长卷（千里江山 × 故宫）：整屏背景（放在首屏之外，避免被祖先的 overflow / isolation 困住定位） -->
     <div class="hero-scene__backdrop hero-photo" :style="heroStyle" aria-hidden="true">
-      <img :src="heroVivid" alt="" fetchpriority="high" />
-      <div class="hero-photo__veil"></div>
+      <img :src="paperSnow" alt="" fetchpriority="high" class="hero-paper hero-paper--a" /><img :src="paperGarden" alt="" class="hero-paper hero-paper--b" />
+      <canvas ref="fxCanvas" class="hero-fx" aria-hidden="true"></canvas><div class="hero-photo__veil"></div>
       <div class="hero-photo__petals"><i v-for="n in 14" :key="n" :style="{ '--i': n }"></i></div>
     </div>
     <section ref="heroEl" class="hero-scene" :style="heroStyle" aria-labelledby="hero-title">
@@ -109,6 +156,9 @@ onBeforeUnmount(() => {
     </section>
 
     <div class="home-body" :style="contentStyle">
+      <!-- 站点数据条：/public/stats 失败时整体隐藏 -->
+      <StatsStrip :stats="stats" :loading="statsLoading" class="page-width stats-strip--home" />
+
       <section id="current-reading" class="page-width reading-section" aria-labelledby="current-reading-title">
         <div class="section-heading" data-reveal>
           <div>
@@ -116,7 +166,10 @@ onBeforeUnmount(() => {
             <h2 id="current-reading-title" class="scroll-title"><span>新近落墨<span class="heading-dot">。</span></span></h2>
             <p>一些探索，一些值得留下的思考。</p>
           </div>
-          <RouterLink to="/archive" class="section-archive-link">全部文章 <span>{{ articles?.total || 0 }}</span><ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
+          <div class="section-heading__tools">
+            <RandomReadButton size="medium" label="随机读一篇" />
+            <RouterLink to="/archive" class="section-archive-link">全部文章 <span>{{ articles?.total || 0 }}</span><ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
+          </div>
         </div>
         <LoadingState v-if="loading" :rows="4" />
         <ErrorState v-else-if="!records.length && error" :message="error" @retry="loadHome" />
@@ -139,6 +192,14 @@ onBeforeUnmount(() => {
         <div class="reading-cta" data-reveal>
           <RouterLink to="/search" class="btn-outline-link magnet"><Search :size="16" aria-hidden="true" /> 搜索文章</RouterLink>
           <RouterLink to="/favorites" class="btn-quiet-link ink-link">我的收藏</RouterLink>
+        </div>
+      </section>
+
+      <!-- 热读榜 + 最近评论 -->
+      <section class="home-discovery page-width" aria-label="热读与闲谈">
+        <div class="home-discovery__grid">
+          <HotRanking :items="hot" :loading="hotLoading" data-reveal />
+          <RecentComments :items="recentComments" :loading="recentLoading" data-reveal :style="{ '--reveal-delay': '90ms' }" />
         </div>
       </section>
 
@@ -179,7 +240,10 @@ onBeforeUnmount(() => {
             <p>所有公开文章都在档案中，按年月归档，随时可查。</p>
           </div>
         </div>
-        <RouterLink to="/archive" class="btn-primary-link magnet">走进文章档案 <ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
+        <div class="archive-callout__actions">
+          <RandomReadButton size="large" label="随手读一篇" />
+          <RouterLink to="/archive" class="btn-primary-link magnet">走进文章档案 <ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
+        </div>
       </section>
     </div>
   </div>

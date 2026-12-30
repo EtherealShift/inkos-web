@@ -55,6 +55,7 @@ onMounted(load)
       <div class="workspace-identity">
         <span class="seal seal--sm" aria-hidden="true">砚</span>
         <div>
+          <p class="workspace-identity__no" aria-hidden="true">CONSOLE</p>
           <h1>内容工作台</h1>
           <p>{{ ready ? `${name}，让思考落在纸上。` : '正在读取身份…' }}</p>
         </div>

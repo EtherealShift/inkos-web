@@ -72,16 +72,17 @@ onMounted(loadTaxonomy)
   <div class="page-width archive-page page-enter">
     <header class="page-header">
       <div>
-        <p class="page-header__eyebrow">文章档案</p>
+        <p class="page-header__eyebrow">01 — ARCHIVE</p>
         <h1>文章<em>档案</em></h1>
         <span class="page-header__caption">把想读的，留在眼前。</span>
       </div>
+      <span class="title-slip" aria-hidden="true">文章档案</span>
       <p class="page-header__desc">所有公开文章都从这里进入。搜索、筛选，然后给自己一段不被打断的时间。</p>
     </header>
 
     <section class="archive-controls" aria-label="文章筛选">
       <form class="archive-toolbar" role="search" @submit.prevent="search">
-        <n-input v-model:value="keyword" size="large" clearable placeholder="搜索标题或摘要" aria-label="关键词搜索" maxlength="200" @keyup.enter="search" />
+        <n-input v-model:value="keyword" size="large" clearable placeholder="搜索标题或摘要" aria-label="关键词搜索" maxlength="200" class="archive-toolbar__input" @keyup.enter="search" />
         <n-button type="primary" size="large" attr-type="submit">搜索</n-button>
         <n-select v-model:value="selectedOrder" :options="orderOptions" size="large" aria-label="排序方式" style="width: 150px" @update:value="(v: string) => navigate({ orderBy: v })" />
       </form>

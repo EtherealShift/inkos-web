@@ -83,8 +83,10 @@ function bindBackTop() {
               <div class="site-progress" aria-hidden="true" :style="{ '--progress': scrollProgress.toFixed(4) }"><i></i></div>
               <SiteNav />
               <main id="main-content" ref="mainContent" class="site-main" tabindex="-1">
-                <RouterView v-slot="{ Component }">
-                  <Transition name="page" mode="out-in"><component :is="Component" /></Transition>
+                <RouterView v-slot="{ Component, route: viewRoute }">
+                  <Transition name="page" mode="out-in">
+                    <component :is="Component" :key="viewRoute.path" />
+                  </Transition>
                 </RouterView>
               </main>
               <footer class="site-footer">
@@ -95,6 +97,10 @@ function bindBackTop() {
                       <p class="footer-brand">砚知 <span>YANZHI · JOURNAL</span></p>
                       <p class="footer-motto">一方砚台，安放所思所知。</p>
                     </div>
+                    <span class="footer-slips" aria-hidden="true">
+                      <em>字里行间</em>
+                      <em>与你相见</em>
+                    </span>
                   </div>
                   <nav class="footer-links" aria-label="页脚导航">
                     <RouterLink to="/archive">文章档案</RouterLink>
@@ -104,7 +110,10 @@ function bindBackTop() {
                     <RouterLink to="/about">关于</RouterLink>
                     <RouterLink to="/favorites">我的收藏</RouterLink>
                   </nav>
-                  <p class="footer-note">© 2026 砚知 · 字里行间，与你相见</p>
+                  <div class="footer-note">
+                    <span>© 2026 砚知 · 字里行间，与你相见</span>
+                    <span class="footer-fret" aria-hidden="true"></span>
+                  </div>
                 </div>
               </footer>
               <n-back-top :right="28" :bottom="36" :visibility-height="720" style="z-index: 40">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight, Menu, Moon, Sun } from '@lucide/vue'
-import { NButton, NDrawer, NDrawerContent, NSwitch } from 'naive-ui'
+import { NButton, NDrawer, NDrawerContent } from 'naive-ui'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { authenticated } from '@/lib/session'
@@ -59,11 +59,20 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="nav-tools">
-        <n-switch :value="themeState.isNight.value" size="small" :aria-label="themeState.isNight.value ? '切换到宣纸色日读' : '切换到墨色夜读'" @update:value="themeState.toggle()">
-          <template #checked-icon><Moon :size="13" /></template>
-          <template #unchecked-icon><Sun :size="13" /></template>
-        </n-switch>
-        <span class="nav-tools__label" aria-hidden="true">夜读</span>
+        <button
+          type="button"
+          class="theme-toggle"
+          role="switch"
+          :aria-checked="themeState.isNight.value"
+          :aria-label="themeState.isNight.value ? '切换到宣纸色日读' : '切换到墨色夜读'"
+          :title="themeState.isNight.value ? '切换到日读' : '切换到夜读'"
+          @click="themeState.toggle()"
+        >
+          <span class="theme-toggle__track" aria-hidden="true">
+            <i class="theme-toggle__thumb"><Sun v-if="!themeState.isNight.value" :size="13" /><Moon v-else :size="13" /></i>
+          </span>
+          <span class="theme-toggle__label" aria-hidden="true">{{ themeState.isNight.value ? '夜读' : '日读' }}</span>
+        </button>
         <n-button quaternary circle class="nav-burger" :aria-label="drawerOpen ? '关闭导航菜单' : '打开导航菜单'" :aria-expanded="drawerOpen" @click="drawerOpen = true">
           <template #icon><Menu :size="20" stroke-width="1.6" /></template>
         </n-button>
@@ -73,16 +82,33 @@ onBeforeUnmount(() => {
     <n-drawer v-model:show="drawerOpen" placement="right" :width="290" :native-scrollbar="false">
       <n-drawer-content :title="undefined" closable>
         <template #header>
-          <span class="drawer-brand"><span class="seal seal--sm" aria-hidden="true">砚</span> 砚知</span>
+          <span class="drawer-brand">
+            <span class="seal seal--sm" aria-hidden="true">砚</span> 砚知
+            <em class="drawer-brand__slip" aria-hidden="true">题签</em>
+          </span>
         </template>
         <nav class="drawer-nav" aria-label="移动端导航">
-          <RouterLink v-for="item in navItems" :key="item.to" :to="item.to" :class="{ active: active(item.name) }" @click="close"><span class="nav-label">{{ item.label }}</span></RouterLink>
+          <RouterLink v-for="(item, index) in navItems" :key="item.to" :to="item.to" :class="{ active: active(item.name) }" @click="close">
+            <span class="drawer-nav__index" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+            <span class="nav-label">{{ item.label }}</span>
+          </RouterLink>
           <RouterLink :to="accountLink.to" class="drawer-account" :class="{ active: accountActive }" @click="close">{{ accountLink.label }}</RouterLink>
         </nav>
         <template #footer>
           <div class="drawer-theme">
             <span><Moon :size="15" style="vertical-align:-2px" /> 夜读模式</span>
-            <n-switch :value="themeState.isNight.value" :aria-label="themeState.isNight.value ? '切换到宣纸色日读' : '切换到墨色夜读'" @update:value="themeState.toggle()" />
+            <button
+              type="button"
+              class="theme-toggle theme-toggle--drawer"
+              role="switch"
+              :aria-checked="themeState.isNight.value"
+              :aria-label="themeState.isNight.value ? '切换到宣纸色日读' : '切换到墨色夜读'"
+              @click="themeState.toggle()"
+            >
+              <span class="theme-toggle__track" aria-hidden="true">
+                <i class="theme-toggle__thumb"><Sun v-if="!themeState.isNight.value" :size="13" /><Moon v-else :size="13" /></i>
+              </span>
+            </button>
           </div>
           <p class="drawer-foot-note">一笔一墨，皆有所知</p>
         </template>

@@ -61,14 +61,15 @@ onBeforeUnmount(() => { request++ })
   <div class="page-width search-page page-enter">
     <header class="page-header">
       <div>
-        <p class="page-header__eyebrow">检索</p>
+        <p class="page-header__eyebrow">02 — SEARCH</p>
         <h1>寻字<em>觅句</em></h1>
         <span class="page-header__caption">于墨海之中，寻一字一句。</span>
       </div>
+      <span class="title-slip" aria-hidden="true">寻字觅句</span>
       <p class="page-header__desc">输入关键词，检索文章标题与正文内容。</p>
     </header>
 
-    <form class="search-hero-form" role="search" @submit.prevent="submit">
+    <form class="search-hero-form card-press" role="search" @submit.prevent="submit">
       <n-input v-model:value="keyword" size="large" clearable placeholder="输入关键词，如：架构、阅读、MySQL" aria-label="搜索关键词" maxlength="100" class="search-hero-form__input" @keyup.enter="submit" @clear="submit">
         <template #prefix><Search :size="18" aria-hidden="true" /></template>
       </n-input>
@@ -99,7 +100,7 @@ onBeforeUnmount(() => { request++ })
         </n-empty>
       </div>
       <ul v-else class="search-list" :class="{ 'is-refreshing': loading }">
-        <li v-for="item in records" :key="item.article.id" class="search-item">
+        <li v-for="item in records" :key="item.article.id" class="search-item card-press">
           <div class="search-item__meta">
             <span class="search-item__category">{{ item.article.categoryName || '未分类' }}</span>
             <span>{{ formatDate(item.article.publishedAt) }}</span>

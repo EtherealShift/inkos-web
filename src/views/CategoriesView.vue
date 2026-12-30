@@ -8,6 +8,7 @@ import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import { useContent } from '@/composables/useContent'
 import type { Category } from '@/types'
+import { categoryTone, formatNumber } from '@/lib/ink'
 
 const { categories, loading, error, loadTaxonomy } = useContent()
 const failed = ref(false)
@@ -30,10 +31,11 @@ onMounted(load)
   <div class="page-width taxonomy-page page-enter">
     <header class="page-header">
       <div>
-        <p class="page-header__eyebrow">分类</p>
+        <p class="page-header__eyebrow">03 — CATEGORIES</p>
         <h1>按类<em>索骥</em></h1>
         <span class="page-header__caption">以类聚文，循类探思。</span>
       </div>
+      <span class="title-slip" aria-hidden="true">按类索骥</span>
       <p class="page-header__desc">每个分类是一扇门，推开之后是沿着主题延展的思考。</p>
     </header>
 
@@ -43,14 +45,14 @@ onMounted(load)
       <template #icon><FolderOpen :size="34" stroke-width="1.2" aria-hidden="true" /></template>
     </n-empty>
     <div v-else class="category-grid">
-      <article v-for="category in roots" :key="category.id" class="category-card">
+      <article v-for="category in roots" :key="category.id" class="category-card card-press ink-tone" :data-tone="categoryTone(category.name)">
         <div class="category-card__head">
-          <span class="category-card__seal" aria-hidden="true">{{ (category.name || '类').slice(0, 1) }}</span>
+          <span class="category-card__seal ink-tone" :data-tone="categoryTone(category.name)" aria-hidden="true">{{ (category.name || '类').slice(0, 1) }}</span>
           <div>
             <h2>
               <RouterLink :to="{ name: 'archive', query: { categoryId: category.id } }">{{ category.name }}</RouterLink>
             </h2>
-            <p class="category-card__count">{{ countOf(category) }} 篇文章</p>
+            <p class="category-card__count">{{ formatNumber(countOf(category)) }} 篇文章</p>
           </div>
           <RouterLink :to="{ name: 'archive', query: { categoryId: category.id } }" class="category-card__go" :aria-label="`查看分类：${category.name}`"><ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
         </div>

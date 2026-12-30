@@ -5,14 +5,16 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { formatDate } from '@/lib/format'
 import type { ArticleListItem } from '@/types'
+import { categoryTone, formatNumber } from '@/lib/ink'
 
 const props = defineProps<{ article: ArticleListItem; featured?: boolean; index?: number }>()
 const dateLabel = computed(() => formatDate(props.article.publishedAt))
 const cover = computed(() => props.article.coverUrl || '')
+const tone = computed(() => categoryTone(props.article.categoryName))
 </script>
 
 <template>
-  <article class="article-card" :class="{ 'article-card--featured': featured }">
+  <article class="article-card card-press" :class="{ 'article-card--featured': featured }" :data-tone="tone">
     <div v-if="cover || featured" class="article-card__cover" :class="{ 'article-card__cover--empty': !cover }" aria-hidden="true">
       <img v-if="cover" :src="cover" :alt="`${article.title} 的封面`" loading="lazy" decoding="async" />
       <div v-else class="article-card__cover-motif">
@@ -22,8 +24,9 @@ const cover = computed(() => props.article.coverUrl || '')
     </div>
     <div class="article-card__body">
       <div class="article-card__meta">
-        <span class="article-card__category">{{ article.categoryName || '未分类' }}</span>
-        <span>{{ dateLabel }}</span>
+        <span class="article-card__category ink-tone" :data-tone="tone">{{ article.categoryName || '未分类' }}</span>
+        <span class="article-card__date">{{ dateLabel }}</span>
+        <span class="article-card__index" aria-hidden="true">{{ String((index ?? 0) + 1).padStart(2, '0') }}</span>
       </div>
       <RouterLink :to="`/article/${article.slug}`" class="article-card__title">
         {{ article.title }} <ArrowUpRight :size="17" stroke-width="1.5" aria-hidden="true" />
@@ -36,8 +39,8 @@ const cover = computed(() => props.article.coverUrl || '')
         <span class="article-card__author">{{ article.authorName || '砚知作者' }}</span>
         <span class="article-card__stats">
           <span><Clock3 :size="13" aria-hidden="true" /> {{ article.readingMinutes || 1 }} 分钟</span>
-          <span><Heart :size="13" aria-hidden="true" /> {{ article.likeCount || 0 }}</span>
-          <span><MessageCircle :size="13" aria-hidden="true" /> {{ article.commentCount || 0 }}</span>
+          <span><Heart :size="13" aria-hidden="true" /> {{ formatNumber(article.likeCount) }}</span>
+          <span><MessageCircle :size="13" aria-hidden="true" /> {{ formatNumber(article.commentCount) }}</span>
         </span>
       </div>
     </div>

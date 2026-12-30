@@ -130,3 +130,33 @@ export interface RouterRecord {
   perms?: string
   children?: RouterRecord[]
 }
+
+export interface PublicStats {
+  articleCount?: number
+  categoryCount?: number
+  tagCount?: number
+  commentCount?: number
+  viewCount?: number
+  likeCount?: number
+  favoriteCount?: number
+  wordCount?: number
+  totalWords?: number
+  authorCount?: number
+  latestPublishedAt?: string | null
+  updateTime?: string | null
+  [key: string]: unknown
+}
+
+export interface RandomArticleResult {
+  slug?: string
+  id?: string | number
+  [key: string]: unknown
+}
+
+export interface RecentComment extends CommentVO {
+  articleId?: string | number
+  articleTitle?: string | null
+  articleSlug?: string | null
+  slug?: string | null
+  title?: string | null
+}
