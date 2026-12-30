@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NButton, NEmpty } from 'naive-ui'
-import { RefreshCw } from 'lucide-vue-next'
+import { RefreshCw } from '@lucide/vue'
 defineProps<{ message?: string; title?: string }>()
 defineEmits<{ retry: [] }>()
 </script>

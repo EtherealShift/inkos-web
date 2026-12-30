@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight } from 'lucide-vue-next'
+import { ArrowUpRight } from '@lucide/vue'
 import { NTag } from 'naive-ui'
 import { RouterLink } from 'vue-router'
 import { computed } from 'vue'

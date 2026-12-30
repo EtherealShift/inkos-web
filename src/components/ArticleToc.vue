@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ListTree } from 'lucide-vue-next'
+import { ListTree } from '@lucide/vue'
 
 const props = defineProps<{ html: string; prefix?: string }>()
 interface TocItem { id: string; text: string; level: number }

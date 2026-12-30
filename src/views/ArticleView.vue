@@ -17,7 +17,7 @@ import { readerSettings } from '@/composables/useReader'
 import { formatDate } from '@/lib/format'
 import type { ArticleDetail, ArticleListItem, ReactionState } from '@/types'
 import { NButton, NDivider, NTag } from 'naive-ui'
-import { ArrowLeft, Eye, MessageCircle, Heart } from 'lucide-vue-next'
+import { ArrowLeft, Eye, MessageCircle, Heart } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import { ref, computed } from 'vue'
 

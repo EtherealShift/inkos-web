@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { NButton, NEmpty, NPagination } from 'naive-ui'
-import { Star } from 'lucide-vue-next'
+import { Star } from '@lucide/vue'
 import { contentApi } from '@/api/content'
 import ArticleCard from '@/components/ArticleCard.vue'
 import ErrorState from '@/components/ErrorState.vue'

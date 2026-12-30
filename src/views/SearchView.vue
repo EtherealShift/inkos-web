@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { NButton, NEmpty, NInput, NPagination, NTag } from 'naive-ui'
-import { Search, ArrowUpRight, Clock3 } from 'lucide-vue-next'
+import { Search, ArrowUpRight, Clock3 } from '@lucide/vue'
 import { contentApi } from '@/api/content'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'

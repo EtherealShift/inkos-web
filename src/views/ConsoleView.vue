@@ -2,7 +2,7 @@
 import { computed, h, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { NButton, NDataTable, NDrawer, NDrawerContent, NEmpty, NInput, NPagination, NSelect, NStatistic, NTag, useDialog, useMessage, type DataTableColumns } from 'naive-ui'
-import { Plus, ArrowLeft, ArrowUpRight, Eye, Pencil, Search, FileText, FolderTree, Tags, Quote, AlertTriangle } from 'lucide-vue-next'
+import { Plus, ArrowLeft, ArrowUpRight, Eye, Pencil, Search, FileText, FolderTree, Tags, Quote, AlertTriangle } from '@lucide/vue'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { contentApi } from '@/api/content'

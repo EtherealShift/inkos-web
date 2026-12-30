@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, FileText, FolderTree, Tags, Quote, LogOut, LayoutDashboard } from 'lucide-vue-next'
+import { ArrowLeft, FileText, FolderTree, Tags, Quote, LogOut, LayoutDashboard } from '@lucide/vue'
 import { NAvatar, NButton, NDrawer, NDrawerContent, NMenu, NSkeleton, type MenuOption } from 'naive-ui'
 import { can, loadWorkspaceUser, workspaceUser } from '@/lib/workspace'
 import { contentApi } from '@/api/content'

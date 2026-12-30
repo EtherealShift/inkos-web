@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, Menu, Moon, Sun } from 'lucide-vue-next'
+import { ArrowUpRight, Menu, Moon, Sun } from '@lucide/vue'
 import { NButton, NDrawer, NDrawerContent, NSwitch } from 'naive-ui'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'

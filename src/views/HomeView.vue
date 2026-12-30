@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUpRight, BookOpen, Search, Quote as QuoteIcon } from 'lucide-vue-next'
+import { ArrowDown, ArrowUpRight, BookOpen, Search, Quote as QuoteIcon } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import ArticleCard from '@/components/ArticleCard.vue'
