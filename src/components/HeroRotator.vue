@@ -19,6 +19,8 @@ const index = ref(0), elapsed = ref(0), paused = ref(false), hovered = ref(false
 const preference = matchMedia('(prefers-reduced-motion: reduce)')
 const reduced = ref(preference.matches)
 const current = computed(() => slides.value[index.value] || slides.value[0]!)
+// 逐字拆分：标题每个字独立落入，形成墨迹晕染般的入场
+const splitChars = (line: string) => Array.from(line)
 const running = computed(() => props.active && slides.value.length > 1 && !paused.value && !hovered.value && visible.value && !hidden.value && !reduced.value)
 const duration = 7800
 let frame = 0, lastTime = 0, observer: IntersectionObserver | undefined
@@ -66,7 +68,7 @@ onBeforeUnmount(() => {
       </div>
       <Transition name="ink-copy" mode="out-in">
         <div :key="current.id" class="hero-rotator__copy" role="group" :aria-label="`第 ${index + 1} 组，共 ${slides.length} 组`" aria-roledescription="幻灯片">
-          <h1 class="hero-title"><span v-for="(line, lineIndex) in current.headline.split('\n')" :key="lineIndex">{{ line }}</span></h1>
+          <h1 class="hero-title"><span v-for="(line, lineIndex) in current.headline.split('\n')" :key="lineIndex" class="hero-line" :style="{ '--line': lineIndex }"><i v-for="(char, charIndex) in splitChars(line)" :key="charIndex" class="hero-char" :style="{ '--char': lineIndex * 4 + charIndex }" aria-hidden="true">{{ char }}</i><span class="sr-only">{{ line }}</span></span></h1>
           <p class="hero-copy__summary">{{ current.description }}</p>
         </div>
       </Transition>

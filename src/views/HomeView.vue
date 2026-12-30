@@ -1,90 +1,186 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUpRight, BookOpen, Play } from 'lucide-vue-next'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { ArrowDown, ArrowUpRight, BookOpen, Search, Quote as QuoteIcon } from 'lucide-vue-next'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import ArticleCard from '@/components/ArticleCard.vue'
 import CategoryRail from '@/components/CategoryRail.vue'
 import ErrorState from '@/components/ErrorState.vue'
-import PondScene from '@/components/PondScene.vue'
 import LoadingState from '@/components/LoadingState.vue'
-import MagneticButton from '@/components/MagneticButton.vue'
-import SpotlightCard from '@/components/SpotlightCard.vue'
 import HeroRotator from '@/components/HeroRotator.vue'
 import TypewriterQuote from '@/components/TypewriterQuote.vue'
-import IntroSequence from '@/components/IntroSequence.vue'
 import { useContent } from '@/composables/useContent'
-import { gsap } from '@/lib/motion'
+import { calendarCaption } from '@/lib/calendar'
+import { heroVivid } from '@/assets/heroVivid'
+
 const { articles, categories, tags, quotes, loading, error, usingFallback, loadHome } = useContent()
-const homeRoot = ref<HTMLElement | null>(null)
-const introKey = 'yanzhi:intro:session-v2'
-function shouldPlayIntro() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  try { return !sessionStorage.getItem(introKey) } catch { return false }
-}
-const showIntro = ref(shouldPlayIntro())
-let introFailsafe = 0
-const startIntro = () => {
-  showIntro.value = true
-  try { sessionStorage.setItem(introKey, 'seen') } catch { /* Storage can be disabled. */ }
-  clearTimeout(introFailsafe)
-  introFailsafe = window.setTimeout(finishIntro, 8000)
-}
 const records = computed(() => articles.value?.records || [])
 const lead = computed(() => records.value[0])
 const secondary = computed(() => records.value.slice(1, 3))
-let motionMedia: ReturnType<typeof gsap.matchMedia> | undefined
-const enterHome = () => {
-  motionMedia?.revert()
-  motionMedia = gsap.matchMedia()
-  motionMedia.add('(prefers-reduced-motion: no-preference)', () => {
-    gsap.timeline({ defaults: { ease: 'power3.out', duration: .7 } })
-      .from('.hero-rotator__stage', { y: 22, opacity: .55 }, 0)
-      .from('.hero-painting', { clipPath: 'inset(0 0 12% 0)', opacity: .35 }, 0)
-      .from('.pond-current path', { strokeDashoffset: 600, duration: 1.6 }, .3)
-      .from('.hero-actions', { y: 10, opacity: .6, duration: .45 }, .2)
-    gsap.from('.manifesto-grid p', { clipPath: 'inset(0 0 32% 0)', opacity: .55, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.manifesto-section', start: 'top 85%', once: true } })
-    gsap.from('.reading-section .section-heading', { y: 12, opacity: .6, duration: .6, scrollTrigger: { trigger: '.reading-section', start: 'top 90%', once: true } })
-  }, homeRoot.value!)
+const quotesPreview = computed(() => quotes.value.slice(0, 4))
+const today = calendarCaption()
+
+const heroEl = ref<HTMLElement | null>(null)
+const heroProgress = ref(0)
+let scrollFrame = 0
+let heroHeight = 0
+
+const measure = () => { heroHeight = heroEl.value?.offsetHeight || 0 }
+const syncScroll = () => {
+  scrollFrame = 0
+  const y = window.scrollY
+  heroProgress.value = heroHeight > 0 ? Math.max(0, Math.min(1, y / heroHeight)) : 0
 }
+const onScroll = () => {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(syncScroll)
+}
+const heroStyle = computed(() => {
+  const p = heroProgress.value
+  return { '--hero-progress': p.toFixed(4) }
+})
+const contentStyle = computed(() => {
+  const p = heroProgress.value
+  // 背景退场后，正文以轻微上移 + 淡入接上
+  const lift = (1 - Math.min(1, p * 1.6)) * 18
+  return { transform: `translate3d(0, ${lift.toFixed(2)}px, 0)` }
+})
+
 onMounted(() => {
   void loadHome()
-  if (showIntro.value) startIntro()
-  else enterHome()
+  measure()
+  syncScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', measure, { passive: true })
 })
-const finishIntro = async () => {
-  clearTimeout(introFailsafe)
-  showIntro.value = false
-  await nextTick()
-  enterHome()
-}
-onBeforeUnmount(() => { clearTimeout(introFailsafe); motionMedia?.revert() })
+onBeforeUnmount(() => {
+  cancelAnimationFrame(scrollFrame)
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', measure)
+})
 </script>
+
 <template>
-  <div ref="homeRoot" class="home-page">
-    <IntroSequence v-if="showIntro" @complete="finishIntro" />
-    <div :inert="showIntro || undefined">
-      <section class="hero-section">
-        <div class="hero-section__content page-width">
-          <div class="hero-copy">
-            <HeroRotator :quotes="quotes" :active="!showIntro" />
-            <div class="hero-actions"><MagneticButton to="/archive" class="button button--solid">翻开文章 <ArrowUpRight :size="18" /></MagneticButton><a href="#current-reading" class="hero-read-link">从最近一篇读起 <ArrowDown :size="17" /></a></div>
-            <div class="hero-latest"><span>最近落墨</span><RouterLink v-if="lead" :to="`/article/${lead.slug}`">{{ lead.title }} <ArrowUpRight :size="16" /></RouterLink><span v-else>{{ loading ? '正在读取最新文章…' : '每一份思考，都值得记录。' }}</span><small v-if="usingFallback">示例文章</small></div>
-          </div>
-          <div class="hero-painting"><span class="pond-disc" aria-hidden="true"></span><PondScene :active="!showIntro" /><div class="pond-inscription" aria-hidden="true"><span>风起一池墨</span><span>心有半日闲</span><i>砚知</i></div><svg class="pond-current" viewBox="0 0 600 60" fill="none" aria-hidden="true"><path d="M8 34 C130 4 225 56 365 29 S510 16 590 30" stroke="currentColor" stroke-width="1" /></svg><div class="painting-caption"><span>荷塘听墨</span><button class="replay-intro" type="button" @click="startIntro"><Play :size="14" /> 播放开场</button></div></div>
+  <div class="home-page">
+    <!-- 明艳国潮长卷（千里江山 × 故宫）：整屏背景（放在首屏之外，避免被祖先的 overflow / isolation 困住定位） -->
+    <div class="hero-scene__backdrop hero-photo" :style="heroStyle" aria-hidden="true">
+      <img :src="heroVivid" alt="" fetchpriority="high" />
+      <div class="hero-photo__veil"></div>
+      <div class="hero-photo__petals"><i v-for="n in 14" :key="n" :style="{ '--i': n }"></i></div>
+    </div>
+    <section ref="heroEl" class="hero-scene" :style="heroStyle" aria-labelledby="hero-title">
+
+      <!-- 首屏内容 -->
+      <div class="hero-scene__content page-width">
+        <div class="hero-scene__top">
+          <span class="hero-date" aria-label="今日日期">{{ today.text }}</span>
+          <span class="hero-scene__badge"><span class="seal seal--sm" aria-hidden="true">砚</span> 砚知 · 日课</span>
         </div>
-        <div class="hero-section__baseline page-width"><TypewriterQuote :quotes="quotes" :active="!showIntro" /><a href="#current-reading">向下，遇见文字 <ArrowDown :size="15" /></a></div>
-      </section>
-      <section id="current-reading" class="page-width reading-section">
-        <div class="section-heading"><div><h2>新近落墨<span class="heading-dot">。</span></h2><p>一些探索，一些值得留下的思考。</p></div><RouterLink to="/archive" class="section-archive-link">全部文章 <span>{{ articles?.total || 0 }}</span><ArrowUpRight :size="18" /></RouterLink></div>
-        <LoadingState v-if="loading" />
+        <div class="hero-copy">
+          <div class="hero-tag-strip">
+            <span class="hero-tag-vertical" aria-hidden="true">甲辰 · 砚知</span>
+            <span class="hero-tag-caption">一方砚台，几页闲思</span>
+          </div>
+          <div class="hero-title-wrap" id="hero-title">
+            <span class="hero-ink-stroke" aria-hidden="true"></span>
+            <HeroRotator :quotes="quotes" />
+          </div>
+          <div class="hero-actions">
+            <RouterLink to="/archive" class="btn-primary-link magnet">翻开文章 <ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
+            <a href="#current-reading" class="hero-read-link"><ArrowDown :size="16" aria-hidden="true" /> 从最近一篇读起</a>
+          </div>
+          <div class="hero-latest">
+            <span class="hero-latest__label">最近落墨</span>
+            <RouterLink v-if="lead" :to="`/article/${lead.slug}`" class="hero-latest__title">{{ lead.title }} <ArrowUpRight :size="15" aria-hidden="true" /></RouterLink>
+            <span v-else>{{ loading ? '正在读取最新文章…' : '每一份思考，都值得记录。' }}</span>
+            <n-tag v-if="usingFallback" size="small" :bordered="false" round>示例文章</n-tag>
+          </div>
+        </div>
+        <div class="hero-inscription" aria-hidden="true">
+          <span class="hero-inscription__line">风起一池墨</span>
+          <span class="hero-inscription__line">心有半日闲</span>
+          <span class="seal hero-inscription__seal">知</span>
+        </div>
+        <div class="hero-painting-caption" aria-hidden="true">千里江山 · 金线勾栏</div>
+      </div>
+
+      <div class="hero-scene__baseline page-width">
+        <TypewriterQuote :quotes="quotes" />
+        <a href="#current-reading" class="hero-scroll-link">向下，遇见文字 <ArrowDown :size="15" aria-hidden="true" /></a>
+      </div>
+    </section>
+
+    <div class="home-body" :style="contentStyle">
+      <section id="current-reading" class="page-width reading-section" aria-labelledby="current-reading-title">
+        <div class="section-heading" data-reveal>
+          <div>
+            <p class="section-heading__eyebrow">新近落墨</p>
+            <h2 id="current-reading-title" class="scroll-title"><span>新近落墨<span class="heading-dot">。</span></span></h2>
+            <p>一些探索，一些值得留下的思考。</p>
+          </div>
+          <RouterLink to="/archive" class="section-archive-link">全部文章 <span>{{ articles?.total || 0 }}</span><ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
+        </div>
+        <LoadingState v-if="loading" :rows="4" />
         <ErrorState v-else-if="!records.length && error" :message="error" @retry="loadHome" />
-        <p v-else-if="!records.length" class="empty-journal">纸页尚白，第一篇文章正在酝酿。</p>
-        <div v-else class="featured-layout"><SpotlightCard v-if="lead"><ArticleCard :article="lead" featured :index="0" /></SpotlightCard><div class="secondary-list"><ArticleCard v-for="(article, index) in secondary" :key="article.id" :article="article" :index="index + 1" /><RouterLink to="/archive" class="archive-row">再翻一页，继续阅读 <ArrowUpRight :size="18" /></RouterLink></div></div>
+        <div v-else-if="!records.length" class="empty-journal">
+          <n-empty description="纸页尚白，第一篇文章正在酝酿。">
+            <template #extra><RouterLink to="/archive" class="btn-outline-link magnet">浏览归档 <ArrowUpRight :size="15" aria-hidden="true" /></RouterLink></template>
+          </n-empty>
+        </div>
+        <div v-else class="featured-layout">
+          <div class="featured-lead">
+            <p class="featured-lead__label" data-reveal><span class="seal seal--sm" aria-hidden="true">读</span> 置顶</p>
+            <ArticleCard v-if="lead" :article="lead" featured :index="0" />
+          </div>
+          <div class="secondary-list">
+            <ArticleCard v-for="(article, index) in secondary" :key="article.id" :article="article" :index="index + 1" />
+            <RouterLink to="/archive" class="archive-row">再翻一页，继续阅读 <ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
+          </div>
+        </div>
         <p v-if="usingFallback" class="offline-note">示例文章 · 内容服务连接后，呈现最新笔记。</p>
+        <div class="reading-cta" data-reveal>
+          <RouterLink to="/search" class="btn-outline-link magnet"><Search :size="16" aria-hidden="true" /> 搜索文章</RouterLink>
+          <RouterLink to="/favorites" class="btn-quiet-link ink-link">我的收藏</RouterLink>
+        </div>
       </section>
-      <section class="manifesto-section"><div class="page-width manifesto-grid"><span class="manifesto-mark" aria-hidden="true">砚知</span><p>以文字为舟，<br />渡向更辽阔的自己。</p><span class="manifesto-aside">有所思 · 有所记 · 有所知</span></div></section>
-      <div class="page-width"><CategoryRail :categories="categories" :tags="tags" /></div>
-      <section class="archive-callout page-width"><div class="archive-callout__copy"><BookOpen :size="26" /><h2>纸短情长，慢慢读。</h2></div><MagneticButton to="/archive" class="button button--outline">走进文章档案 <ArrowUpRight :size="18" /></MagneticButton></section>
+
+      <section class="manifesto-section">
+        <div class="page-width manifesto-grid">
+          <span class="manifesto-mark" aria-hidden="true">砚知</span>
+          <p data-reveal>以文字为舟，<br />渡向更辽阔的自己。</p>
+          <span class="manifesto-aside">有所思 · 有所记 · 有所知</span>
+        </div>
+      </section>
+
+      <div class="page-width" data-reveal>
+        <CategoryRail :categories="categories" :tags="tags" />
+      </div>
+
+      <section class="page-width quote-section" aria-labelledby="quote-title">
+        <div class="section-heading" data-reveal>
+          <div>
+            <p class="section-heading__eyebrow">随笔语句</p>
+            <h2 id="quote-title" class="scroll-title"><span>题于纸边<QuoteIcon :size="28" class="heading-icon" aria-hidden="true" /></span></h2>
+            <p>一言半语，留在页边的注脚。</p>
+          </div>
+        </div>
+        <div class="quote-grid">
+          <article v-for="(quote, idx) in quotesPreview" :key="quote.id" class="quote-card" data-reveal :style="{ '--reveal-delay': `${idx * 80}ms` }">
+            <span class="quote-card__mark" aria-hidden="true">「</span>
+            <p>{{ quote.content }}</p>
+            <span class="quote-card__attr">— {{ quote.attribution || '砚知' }}<small>{{ String(idx + 1).padStart(2, '0') }}</small></span>
+          </article>
+        </div>
+      </section>
+
+      <section class="archive-callout page-width" data-reveal>
+        <div class="archive-callout__copy">
+          <BookOpen :size="26" aria-hidden="true" />
+          <div>
+            <h2>纸短情长，慢慢读。</h2>
+            <p>所有公开文章都在档案中，按年月归档，随时可查。</p>
+          </div>
+        </div>
+        <RouterLink to="/archive" class="btn-primary-link magnet">走进文章档案 <ArrowUpRight :size="18" aria-hidden="true" /></RouterLink>
+      </section>
     </div>
   </div>
 </template>

@@ -14,6 +14,11 @@ const router = createRouter({
     { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
     { path: '/archive', name: 'archive', component: () => import('@/views/ArchiveView.vue') },
     { path: '/article/:slug', name: 'article', component: () => import('@/views/ArticleView.vue') },
+    { path: '/search', name: 'search', component: () => import('@/views/SearchView.vue') },
+    { path: '/categories', name: 'categories', component: () => import('@/views/CategoriesView.vue') },
+    { path: '/tags', name: 'tags', component: () => import('@/views/TagsView.vue') },
+    { path: '/about', name: 'about', component: () => import('@/views/AboutView.vue') },
+    { path: '/favorites', name: 'favorites', meta: { requiresAuth: true }, component: () => import('@/views/FavoritesView.vue') },
     { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
     { path: '/console', component: () => import('@/views/WorkspaceLayout.vue'), meta: { workspace: true }, children: [
       { path: '', name: 'console', component: () => import('@/views/ConsoleView.vue') },
@@ -26,6 +31,7 @@ const router = createRouter({
 })
 
 router.beforeEach(async to => {
+  if (to.meta.requiresAuth && !session.getToken()) return { name: 'login', query: { redirect: to.fullPath } }
   if (to.meta.workspace && !session.getToken()) return { name: 'login', query: { redirect: to.fullPath } }
   if (to.meta.workspace) {
     try {
@@ -38,7 +44,20 @@ router.beforeEach(async to => {
   if (to.name === 'login' && session.getToken()) return safeReturnPath(to.query.redirect)
 })
 window.addEventListener('inkos:session-expired', () => {
-  if (router.currentRoute.value.meta.workspace) router.replace({ name: 'login', query: { redirect: router.currentRoute.value.fullPath, expired: '1' } })
+  const current = router.currentRoute.value
+  if (current.meta.workspace || current.meta.requiresAuth) router.replace({ name: 'login', query: { redirect: current.fullPath, expired: '1' } })
+})
+
+const TITLES: Record<string, string> = {
+  home: '砚知 · 一方砚台，几页闲思', archive: '文章归档 · 砚知', article: '文章 · 砚知', search: '搜索 · 砚知',
+  categories: '分类 · 砚知', tags: '标签 · 砚知', about: '关于 · 砚知', favorites: '我的收藏 · 砚知', login: '登录 · 砚知',
+  console: '工作台 · 砚知', 'article-new': '写文章 · 砚知', 'article-edit': '编辑文章 · 砚知',
+  'console-categories': '分类管理 · 砚知', 'console-tags': '标签管理 · 砚知', 'console-quotes': '首页语句 · 砚知',
+  'not-found': '此路不通 · 砚知',
+}
+router.afterEach((to) => {
+  if (typeof document === 'undefined') return
+  document.title = TITLES[String(to.name || '')] || '砚知 · 一方砚台，几页闲思'
 })
 
 export default router
