@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import PaperSuimoArt from '@/components/PaperSuimoArt.vue'
 import { NEmpty, NTag } from 'naive-ui'
 import { ArrowUpRight, FolderOpen } from '@lucide/vue'
 import { contentApi } from '@/api/content'
@@ -29,7 +30,8 @@ onMounted(load)
 
 <template>
   <div class="page-width taxonomy-page page-enter">
-    <header class="page-header">
+    <header class="page-header page-header--suimo">
+      <PaperSuimoArt class="paper-suimo paper-suimo--header"></PaperSuimoArt>
       <div>
         <p class="page-header__eyebrow">03 — CATEGORIES</p>
         <h1>按类<em>索骥</em></h1>

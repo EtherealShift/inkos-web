@@ -5,6 +5,7 @@ import { ArrowUpRight, Feather, FileText, MessageCircle, Quote as QuoteIcon, Tag
 import { contentApi, normalizeStats } from '@/api/content'
 import InkLandscape from '@/components/InkLandscape.vue'
 import LoadingState from '@/components/LoadingState.vue'
+import PaperSuimoArt from '@/components/PaperSuimoArt.vue'
 import { formatNumber } from '@/lib/ink'
 import type { PublicStats, Quote } from '@/types'
 
@@ -55,6 +56,7 @@ const selectedQuotes = computed(() => quotes.value.slice(0, 4))
 <template>
   <div class="about-page">
     <section class="about-hero ink-tone" data-tone="wall">
+      <PaperSuimoArt class="paper-suimo paper-suimo--hero"></PaperSuimoArt>
       <div class="page-width about-hero__inner">
         <div class="about-hero__copy">
           <span class="about-hero__eyebrow">05 — ABOUT · 砚知</span>

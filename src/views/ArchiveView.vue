@@ -5,6 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ArticleCard from '@/components/ArticleCard.vue'
 import ErrorState from '@/components/ErrorState.vue'
+import PaperSuimoArt from '@/components/PaperSuimoArt.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import { useContent } from '@/composables/useContent'
 import { formatDate, splitYearMonth } from '@/lib/format'
@@ -70,7 +71,8 @@ onMounted(loadTaxonomy)
 
 <template>
   <div class="page-width archive-page page-enter">
-    <header class="page-header">
+    <header class="page-header page-header--suimo">
+      <PaperSuimoArt class="paper-suimo paper-suimo--header"></PaperSuimoArt>
       <div>
         <p class="page-header__eyebrow">01 — ARCHIVE</p>
         <h1>文章<em>档案</em></h1>

@@ -2418,17 +2418,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus-ring); ou
 :root{--paper:#f3efe6;--paper-2:#ece5d8;--ink:#2b2b28;--cinnabar:#c73e2c}
 body{background:var(--paper)}
 .hero-paper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
-.hero-paper--a{animation:paper-a 24s ease-in-out infinite}
-.hero-paper--b{opacity:0;animation:paper-b 24s ease-in-out infinite}
-@keyframes paper-a{0%,42%{opacity:1}52%,92%{opacity:0}100%{opacity:1}}
-@keyframes paper-b{0%,42%{opacity:0}52%,92%{opacity:1}100%{opacity:0}}
 .hero-photo__veil{background:linear-gradient(90deg,rgba(243,239,230,.55),transparent 55%),linear-gradient(0deg,var(--paper),transparent 22%)!important}
 .hero-photo__petals{display:none}
 .section-title,.home-section h2{letter-spacing:.35em;font-weight:500}
 .article-card{border-radius:2px!important;box-shadow:0 1px 0 rgba(43,43,40,.08),0 18px 40px -28px rgba(43,43,40,.35)!important}
-@media (prefers-reduced-motion:reduce){.hero-paper{animation:none}.hero-paper--b{display:none}}
 
 .hero-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.hero-paper{animation-timing-function:ease-in-out}
-.hero-scene__backdrop .hero-paper--a{animation:paper-a 24s ease-in-out infinite,hero-drift 36s ease-in-out infinite alternate}
-@keyframes hero-drift{from{transform:scale(1.02) translateX(0)}to{transform:scale(1.08) translateX(-1.2%)}}

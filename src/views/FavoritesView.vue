@@ -34,7 +34,8 @@ onMounted(() => { if (!authenticated.value) { void router.replace({ name: 'login
 
 <template>
   <div class="page-width favorites-page page-enter">
-    <header class="page-header">
+    <header class="page-header page-header--suimo">
+      <PaperSuimoArt class="paper-suimo paper-suimo--header"></PaperSuimoArt>
       <div>
         <p class="page-header__eyebrow">05 — FAVORITES</p>
         <h1>收藏<em>书笺</em></h1>

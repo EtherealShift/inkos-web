@@ -10,6 +10,7 @@ import ArticleActions from '@/components/ArticleActions.vue'
 import ArticleCard from '@/components/ArticleCard.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
+import PaperSuimoArt from '@/components/PaperSuimoArt.vue'
 import ReadingProgress from '@/components/ReadingProgress.vue'
 import { contentApi } from '@/api/content'
 import { useContent } from '@/composables/useContent'
@@ -178,6 +179,7 @@ onMounted(fetchArticle)
         </div>
       </div>
       <span class="article-hero__seal seal" aria-hidden="true">读</span>
+      <PaperSuimoArt class="paper-suimo paper-suimo--hero"></PaperSuimoArt>
     </header>
 
     <p v-if="usingFallback" class="page-width service-notice" role="status">这是示例文章，连接内容服务后可阅读完整正文。</p>
@@ -186,6 +188,7 @@ onMounted(fetchArticle)
       <aside class="article-aside" aria-label="阅读工具">
         <ArticleToc :html="prefixedContent" :prefix="readerSettings.paperTone.value" />
         <ArticleReaderTools />
+        <div class="aside-suimo" aria-hidden="true"><PaperSuimoArt class="paper-suimo"></PaperSuimoArt><span class="aside-suimo__slip">岁末安好</span></div>
       </aside>
       <div class="article-column">
         <article class="article-content card-press" v-html="renderContent"></article>

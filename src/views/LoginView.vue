@@ -6,6 +6,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/client'
 import { contentApi } from '@/api/content'
 import InkLandscape from '@/components/InkLandscape.vue'
+import PaperSuimoArt from '@/components/PaperSuimoArt.vue'
 import { safeReturnPath, session } from '@/lib/session'
 
 const router = useRouter()
@@ -47,7 +48,9 @@ const submit = async () => {
 
 <template>
   <div class="page-width auth-page page-enter">
+    <PaperSuimoArt class="paper-suimo auth-page__suimo"></PaperSuimoArt>
     <aside class="auth-story" aria-label="砚知工作台">
+      <PaperSuimoArt class="paper-suimo auth-story__suimo"></PaperSuimoArt>
       <div class="auth-story__landscape" aria-hidden="true"><InkLandscape variant="panel" /></div>
       <span class="seal auth-story__seal" aria-hidden="true">砚</span>
       <h2>让思考落笔，<br />让文字生长。</h2>

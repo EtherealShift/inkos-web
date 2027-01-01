@@ -2,11 +2,13 @@
 import { ArrowLeft, Compass } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import InkLandscape from '@/components/InkLandscape.vue'
+import PaperSuimoArt from '@/components/PaperSuimoArt.vue'
 </script>
 
 <template>
   <div class="page-width empty-page page-enter">
     <div class="empty-page__art" aria-hidden="true">
+      <PaperSuimoArt class="paper-suimo"></PaperSuimoArt>
       <span class="empty-page__slip">此路不通</span>
       <InkLandscape variant="panel" />
       <span class="empty-page__number">404</span>

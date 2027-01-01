@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import PaperSuimoArt from '@/components/PaperSuimoArt.vue'
 import { NEmpty } from 'naive-ui'
 import { Hash } from '@lucide/vue'
 import { contentApi } from '@/api/content'
@@ -30,7 +31,8 @@ onMounted(load)
 
 <template>
   <div class="page-width taxonomy-page page-enter">
-    <header class="page-header">
+    <header class="page-header page-header--suimo">
+      <PaperSuimoArt class="paper-suimo paper-suimo--header"></PaperSuimoArt>
       <div>
         <p class="page-header__eyebrow">04 — TAGS</p>
         <h1>星罗<em>标签</em></h1>

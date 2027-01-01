@@ -59,7 +59,8 @@ onBeforeUnmount(() => { request++ })
 
 <template>
   <div class="page-width search-page page-enter">
-    <header class="page-header">
+    <header class="page-header page-header--suimo">
+      <PaperSuimoArt class="paper-suimo paper-suimo--header"></PaperSuimoArt>
       <div>
         <p class="page-header__eyebrow">02 — SEARCH</p>
         <h1>寻字<em>觅句</em></h1>

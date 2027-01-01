@@ -17,6 +17,7 @@ import RandomReadButton from '@/components/RandomReadButton.vue'
 import { calendarCaption } from '@/lib/calendar'
 import { paperSnow } from '@/assets/paperSnow'
 import { paperGarden } from '@/assets/paperGarden'
+import { paperSuimo } from '@/assets/paperSuimo'
 
 const { articles, categories, tags, quotes, loading, error, usingFallback, loadHome } = useContent()
 const { stats, statsLoading, hot, hotLoading, recentComments, recentLoading, loadAll } = usePublicExtras()
@@ -51,44 +52,97 @@ const contentStyle = computed(() => {
   return { transform: `translate3d(0, ${lift.toFixed(2)}px, 0)` }
 })
 
+/* ---------- 首屏三图轮换（雪 / 园林 / 岁末安好） ----------
+   背景图与画布共用 bgIndex：每张停留 14s（含 3.5s 交叉淡入淡出），一轮 42s，舒缓不催促。
+   淡入淡出交给 CSS 过渡（两张图同时切换 is-active），画布效果按同一时间轴渐变。 */
+const BG_STEPS = [
+  { caption: '千里江山 · 金线勾栏' },
+  { caption: '曲水园林 · 一池清荷' },
+  { caption: '雪夜庭院 · 岁末安好' },
+]
+const BG_PERIOD = 14
+const BG_CYCLE = BG_PERIOD * 3
+// 轮换在组件创建时就确定首帧状态（与 HeroRotator 同源），首张雪景即时显示、不等待挂载
+const bgIndex = ref(0)
+const captionText = computed(() => BG_STEPS[bgIndex.value]?.caption || BG_STEPS[0].caption)
+let bgTimer: ReturnType<typeof setInterval> | undefined
+// 以切换时刻为基准，供画布效果计算当前处于哪张图、淡入淡出了多少
+let bgOrigin = performance.now()
+let fxResize: (() => void) | undefined
+const stopBg = () => { if (bgTimer) { clearInterval(bgTimer); bgTimer = undefined } }
+function startBg() {
+  stopBg()
+  bgIndex.value = 0; bgOrigin = performance.now()
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  bgTimer = setInterval(() => { bgIndex.value = (bgIndex.value + 1) % BG_STEPS.length }, BG_PERIOD * 1000)
+}
+if (typeof window !== 'undefined') startBg()
+
 const fxCanvas = ref<HTMLCanvasElement | null>(null)
 let fxRaf = 0
 function startFx() {
   const cv = fxCanvas.value; if (!cv) return
   const ctx = cv.getContext('2d'); if (!ctx) return
   const resize = () => { cv.width = cv.clientWidth; cv.height = cv.clientHeight }
-  resize(); addEventListener('resize', resize)
-  const snow = Array.from({length: 140}, () => ({x: Math.random(), y: Math.random(), r: .8 + Math.random()*2.2, v: .0006 + Math.random()*.0016, sway: Math.random()*6.28}))
-  const clouds = Array.from({length: 6}, (_,i) => ({x: Math.random(), y: .08 + i*.09, w: .25 + Math.random()*.3, v: .00004 + Math.random()*.00006}))
-  const petals = Array.from({length: 26}, () => ({x: Math.random(), y: Math.random(), r: 2 + Math.random()*3, v: .0005 + Math.random()*.001, sway: Math.random()*6.28}))
+  resize(); window.addEventListener('resize', resize, { passive: true })
+  fxResize = () => window.removeEventListener('resize', resize)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const snow = Array.from({length: reduced ? 70 : 140}, () => ({x: Math.random(), y: Math.random(), r: .8 + Math.random()*2.2, v: .0006 + Math.random()*.0016, sway: Math.random()*6.28}))
+  const petals = Array.from({length: reduced ? 12 : 26}, () => ({x: Math.random(), y: Math.random(), r: 2 + Math.random()*3, v: .0005 + Math.random()*.001, sway: Math.random()*6.28}))
   let t = 0
   const tick = () => {
     t += 1; const W = cv.width, H = cv.height; ctx.clearRect(0,0,W,H)
-    const phase = (performance.now() / 1000) % 24
-    const snowAlpha = phase < 10 ? 1 : phase < 12.5 ? 1-(phase-10)/2.5 : phase < 22 ? 0 : (phase-22)/2
-    // 云层漂移
-    for (const c of clouds) { c.x += c.v; if (c.x - c.w > 1) c.x = -c.w
-      const g = ctx.createRadialGradient(c.x*W, c.y*H, 0, c.x*W, c.y*H, c.w*W*.5)
-      g.addColorStop(0,'rgba(255,255,255,.20)'); g.addColorStop(1,'rgba(255,255,255,0)')
-      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c.x*W, c.y*H, c.w*W*.5, c.w*H*.16, 0, 0, 6.29); ctx.fill() }
-    // 雪花
+    // 每张图停留 14s：前 10.5s 静置，10.5-14s 与下一张交叉淡入淡出
+    const phase = (((performance.now() - bgOrigin) / 1000) % BG_CYCLE + BG_CYCLE) % BG_CYCLE
+    const local = phase % BG_PERIOD
+    const crossOut = local < 10.5 ? 1 : local < BG_PERIOD ? 1 - (local - 10.5) / (BG_PERIOD - 10.5) : 0
+    const active = phase < BG_PERIOD ? 0 : phase < BG_PERIOD * 2 ? 1 : 2
+    const snowAlpha = active === 1 ? 0 : crossOut
+    // 雪花：雪景与岁末安好共用
     if (snowAlpha > 0) { ctx.fillStyle = `rgba(255,255,255,${.85*snowAlpha})`
       for (const f of snow) { f.y += f.v; f.sway += .01; if (f.y > 1) { f.y = -.02; f.x = Math.random() }
         ctx.beginPath(); ctx.arc((f.x + Math.sin(f.sway)*.008)*W, f.y*H, f.r, 0, 6.29); ctx.fill() } }
-    // 花瓣（园林图时）
-    const petalAlpha = 1 - snowAlpha
+    // 花瓣：园林图时；岁末图淡出阶段也让花瓣随之收尾
+    const petalAlpha = active === 1 ? crossOut : active === 2 ? 1 - crossOut : 0
     if (petalAlpha > 0) { ctx.fillStyle = `rgba(244,183,197,${.8*petalAlpha})`
       for (const f of petals) { f.y += f.v; f.sway += .015; if (f.y > 1) { f.y = -.02; f.x = Math.random() }
         ctx.save(); ctx.translate((f.x + Math.sin(f.sway)*.015)*W, f.y*H); ctx.rotate(f.sway)
         ctx.beginPath(); ctx.ellipse(0,0,f.r,f.r*.55,0,0,6.29); ctx.fill(); ctx.restore() } }
-    // 披风飘动光晕（雪景行者位置附近的红色微光呼吸）
-    if (snowAlpha > 0) { const bx = .665*W + Math.sin(t*.05)*4, by = .845*H
+    // 岁末安好：宫灯暖晕（左侧红灯）+ 烟花（右上，烟花位置贴合图内 71%/20% 处）
+    if (active === 2) {
+      const fade = crossOut
+      const lantern = { x: .245 * W, y: .285 * H }
+      const glow = ctx.createRadialGradient(lantern.x, lantern.y, 0, lantern.x, lantern.y, 96)
+      glow.addColorStop(0, `rgba(255, 176, 96, ${.22 * fade * (0.72 + 0.28 * Math.sin(t * .016))})`)
+      glow.addColorStop(1, 'rgba(255, 176, 96, 0)')
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(lantern.x, lantern.y, 96, 0, 6.29); ctx.fill()
+      const fire = { x: .71 * W, y: .2 * H }
+      const cycle = (local % 4.5) / 4.5
+      if (fade > 0 && cycle < .62) {
+        const grow = cycle / .62
+        const radius = 30 + 96 * (1 - (1 - grow) ** 3)
+        const alpha = (grow < .18 ? grow / .18 : 1 - (grow - .18) / .82) * fade
+        ctx.save(); ctx.translate(fire.x, fire.y); ctx.globalCompositeOperation = 'lighter'
+        ctx.strokeStyle = `rgba(255, 214, 138, ${.5 * alpha})`; ctx.lineWidth = 1.2
+        for (let i = 0; i < 12; i++) {
+          const a = i * Math.PI / 6 + t * .002
+          ctx.beginPath(); ctx.moveTo(Math.cos(a) * radius * .2, Math.sin(a) * radius * .2); ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius); ctx.stroke()
+        }
+        const burst = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * .55)
+        burst.addColorStop(0, `rgba(255, 224, 160, ${.32 * alpha})`); burst.addColorStop(1, 'rgba(255, 224, 160, 0)')
+        ctx.fillStyle = burst; ctx.beginPath(); ctx.arc(0, 0, radius * .55, 0, 6.29); ctx.fill(); ctx.restore()
+      }
+    }
+    // 雪景图：披风行者脚边的朱砂微光（保留原 v2 设计）
+    if (active === 0 && crossOut > 0) {
+      const bx = .665 * W + Math.sin(t * .05) * 4, by = .845 * H
       const g = ctx.createRadialGradient(bx, by, 0, bx, by, 46)
-      g.addColorStop(0,`rgba(199,62,44,${.16*snowAlpha*(0.7+0.3*Math.sin(t*.08))})`); g.addColorStop(1,'rgba(199,62,44,0)')
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 46, 0, 6.29); ctx.fill() }
+      g.addColorStop(0, `rgba(199, 62, 44, ${.16 * crossOut * (0.7 + 0.3 * Math.sin(t * .08))})`); g.addColorStop(1, 'rgba(199, 62, 44, 0)')
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 46, 0, 6.29); ctx.fill()
+    }
     fxRaf = requestAnimationFrame(tick)
   }
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tick()
+  if (!reduced) tick()
 }
 onMounted(() => { startFx();
   void loadHome()
@@ -98,7 +152,7 @@ onMounted(() => { startFx();
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', measure, { passive: true })
 })
-onBeforeUnmount(() => { cancelAnimationFrame(fxRaf);
+onBeforeUnmount(() => { cancelAnimationFrame(fxRaf); stopBg(); fxResize?.();
   cancelAnimationFrame(scrollFrame)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', measure)
@@ -109,11 +163,13 @@ onBeforeUnmount(() => { cancelAnimationFrame(fxRaf);
   <div class="home-page">
     <!-- 明艳国潮长卷（千里江山 × 故宫）：整屏背景（放在首屏之外，避免被祖先的 overflow / isolation 困住定位） -->
     <div class="hero-scene__backdrop hero-photo" :style="heroStyle" aria-hidden="true">
-      <img :src="paperSnow" alt="" fetchpriority="high" class="hero-paper hero-paper--a" /><img :src="paperGarden" alt="" class="hero-paper hero-paper--b" />
+      <img :src="paperSnow" alt="" fetchpriority="high" decoding="async" class="hero-paper hero-paper--a" :class="{ 'is-active': bgIndex === 0 }" />
+      <img :src="paperGarden" alt="" decoding="async" loading="lazy" class="hero-paper hero-paper--b" :class="{ 'is-active': bgIndex === 1 }" />
+      <img :src="paperSuimo" alt="" decoding="async" loading="lazy" class="hero-paper hero-paper--c" :class="{ 'is-active': bgIndex === 2 }" />
       <canvas ref="fxCanvas" class="hero-fx" aria-hidden="true"></canvas><div class="hero-photo__veil"></div>
       <div class="hero-photo__petals"><i v-for="n in 14" :key="n" :style="{ '--i': n }"></i></div>
     </div>
-    <section ref="heroEl" class="hero-scene" :style="heroStyle" aria-labelledby="hero-title">
+    <section ref="heroEl" class="hero-scene" :style="heroStyle" :data-bg="bgIndex" aria-labelledby="hero-title">
 
       <!-- 首屏内容 -->
       <div class="hero-scene__content page-width">
@@ -146,7 +202,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(fxRaf);
           <span class="hero-inscription__line">心有半日闲</span>
           <span class="seal hero-inscription__seal">知</span>
         </div>
-        <div class="hero-painting-caption" aria-hidden="true">千里江山 · 金线勾栏</div>
+        <div class="hero-painting-caption" aria-hidden="true">{{ captionText }}</div>
       </div>
 
       <div class="hero-scene__baseline page-width">
